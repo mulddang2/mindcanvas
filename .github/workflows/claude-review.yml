@@ -26,6 +26,8 @@ jobs:
       - uses: anthropics/claude-code-action@beta
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # 미지정 시 액션 기본 모델로 호출됨 — 그 모델이 지원 종료돼 404가 났으므로 반드시 명시.
+          model: claude-opus-5
           # 같은 PR 재리뷰 시 새 코멘트 만들지 않고 기존 코멘트를 update (수동 @claude 트리거용 보험).
           use_sticky_comment: true
           direct_prompt: |
