@@ -18,5 +18,6 @@ create policy "share_token edit data"
   );
 
 -- 주: 클라이언트(createBrowserClient)는 shareTokenStore의 token으로
--- x-share-token 헤더를 자동 주입. title·share_token·share_role·owner_id 변경은
--- owner 정책에서만 허용되므로 본 정책이 추가돼도 anon은 data 필드 외 변경 불가.
+-- x-share-token 헤더를 자동 주입. 
+-- 이 정책만으로는 열 제한이 안된다 - RLS는 행 단위이고 owner 정책은 permissive라 OR로 합쳐진다.
+-- data 외 열 잠금 추가: 2026-08-10-share-edit-column-guard.sql
