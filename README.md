@@ -101,8 +101,8 @@
 
 ### 3. 실시간 협업 서비스 배포 — 인프라 분리 및 빌드 환경 안정화
 
-- **문제** — Y.js WebSocket은 상시 연결이 필요해 Vercel 서버리스에 올리기 어렵고, Render
-  무료 플랜 빌드가 corepack의 pnpm 버전 드리프트로 깨졌다.
+- **문제** — Y.js WebSocket은 상시 연결이 필요해 Vercel 서버리스에서는 띄울 수 없고, Render
+  무료 플랜은 corepack이 pnpm 버전을 다르게 잡으면서 빌드 실패
 - **해결**
   - 서비스 성격에 맞춰 **Next 앱은 Vercel, Y.js 릴레이만 Render**로 분리 배포
   - `package.json`에 `packageManager`버전을 명시하여 환경 간 불일치를 막고, 릴레이
