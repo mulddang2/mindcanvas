@@ -70,6 +70,15 @@ async function resolveRole(room, { accessToken, shareToken }) {
   if (PUBLIC_ROOMS.has(room)) return 'edit';
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
 
+  // 소유자 판정을 먼저 한다 — 소유자가 자기 공유 링크로 들어와도 owner 권한을 그대로 유지한다.
+  if (accessToken) {
+    // 인증 사용자에게 자기 행을 노출하는 정책은 "owner all"뿐이라, 행이 보이면 소유자다.
+    const row = await selectCanvas(`id=eq.${encodeURIComponent(room)}&select=id`, {
+      Authorization: `Bearer ${accessToken}`,
+    });
+    if (row) return 'owner';
+  }
+
   if (shareToken) {
     // "share_token select" 정책이 x-share-token 헤더와 일치하는 행만 노출한다.
     const row = await selectCanvas(
@@ -78,15 +87,6 @@ async function resolveRole(room, { accessToken, shareToken }) {
     );
     // 토큰이 가리키는 캔버스와 접속하려는 room이 같아야 한다 — 다른 캔버스의 토큰 재사용 차단.
     if (row && row.id === room) return row.share_role === 'edit' ? 'edit' : 'view';
-    return null;
-  }
-
-  if (accessToken) {
-    // 인증 사용자에게 자기 행을 노출하는 정책은 "owner all"뿐이라, 행이 보이면 소유자다.
-    const row = await selectCanvas(`id=eq.${encodeURIComponent(room)}&select=id`, {
-      Authorization: `Bearer ${accessToken}`,
-    });
-    if (row) return 'owner';
   }
 
   return null;

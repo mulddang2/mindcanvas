@@ -58,6 +58,20 @@ export function acquire(canvasId: string, shareToken?: string | null): {
 }
 
 /**
+ * 가진 토큰을 모두 싣는다. 서버는 소유자 여부를 먼저 판정하므로, 소유자가 자기 공유 링크로
+ * 들어와도 access_token이 함께 실려 있으면 owner 권한을 그대로 유지한다.
+ */
+function buildParams(
+  shareToken: string | null,
+  accessToken: string | null,
+): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (accessToken) params.access = accessToken;
+  if (shareToken) params.share = shareToken;
+  return params;
+}
+
+/**
  * Y.js 서버 인증에 쓸 토큰을 params에 넣은 뒤 연결한다. params의 값은 y-websocket이
  * 접속 주소의 쿼리스트링(?access=…)으로 붙여 보낸다.
  * params는 연결할 때마다 다시 읽으므로, 값을 갱신해두면 재연결에도 자동 반영된다.
@@ -68,18 +82,14 @@ async function authorizeAndConnect(
   shareToken: string | null,
 ): Promise<void> {
   const { provider } = bundle;
-  if (shareToken) {
-    provider.params = { share: shareToken };
-  } else {
-    const supabase = createClient();
-    const { data } = await supabase.auth.getSession();
-    if (data.session) provider.params = { access: data.session.access_token };
-    // 세션 토큰은 약 1시간 뒤 만료된다. 갱신될 때마다 params를 덮어써야 재연결이 401을 피한다.
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      provider.params = session ? { access: session.access_token } : {};
-    });
-    bundle.authSub = sub.subscription;
-  }
+  const supabase = createClient();
+  const { data } = await supabase.auth.getSession();
+  provider.params = buildParams(shareToken, data.session?.access_token ?? null);
+  // 세션 토큰은 약 1시간 뒤 만료된다. 갱신될 때마다 params를 덮어써야 재연결이 401을 피한다.
+  const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    provider.params = buildParams(shareToken, session?.access_token ?? null);
+  });
+  bundle.authSub = sub.subscription;
   // await 사이에 release됐다면 provider는 이미 destroy된 상태 — connect()로 되살리지 않는다.
   if (bundles.get(canvasId) !== bundle) {
     bundle.authSub?.unsubscribe();
