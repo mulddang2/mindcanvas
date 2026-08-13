@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNodeStore } from '@/stores/nodeStore';
 import { InfiniteCanvas } from '@/components/canvas/InfiniteCanvas';
 import { AiPromptBar } from '@/components/canvas/AiPromptBar';
@@ -33,6 +33,9 @@ interface Props {
   embed?: boolean;
 }
 
+// Y.js 서버가 느리거나 응답하지 않아도 빈 캔버스를 보여줄 수는 없다 — 이 시간 뒤에는 스냅샷으로 채운다.
+const HYDRATE_SYNC_TIMEOUT_MS = 3_000;
+
 /** 캔버스 페이지의 클라이언트 진입점. 초기 그래프를 store에 hydrate하고 자동 저장 hook을 건다. */
 export function CanvasView({
   canvasId,
@@ -47,6 +50,8 @@ export function CanvasView({
   const setRole = useRoleStore((s) => s.setRole);
   const setShareToken = useShareTokenStore((s) => s.setToken);
   const indexeddbSynced = useYjsStore((s) => s.indexeddbSynced);
+  const wsSynced = useYjsStore((s) => s.wsSynced);
+  const wsStatus = useYjsStore((s) => s.status);
   // 자동저장은 편집 권한이 있을 때만(owner·edit). demo는 항상 비활성.
   const status = useAutosave({ canvasId, enabled: !demo && canEdit(role) });
   // Y.Doc · WebsocketProvider + nodeStore 바인딩 + 멀티커서 awareness.
@@ -66,13 +71,24 @@ export function CanvasView({
     return () => setShareToken(null);
   }, [shareToken, setShareToken]);
 
+  // 협업 문서가 늦게 도착하면 스냅샷을 넣을지 판단할 수 없다 — 이 시간이 지나면 스냅샷으로 채운다.
+  const [syncWaitOver, setSyncWaitOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSyncWaitOver(true), HYDRATE_SYNC_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   // IndexedDB hydrate가 끝난 뒤에 서버 데이터를 Y.Doc에 주입.
   // hydrateIfEmpty가 Y.Doc 비어있을 때만 채우므로, IndexedDB가 먼저 채우면 자동 skip.
+  // 웹소켓 첫 동기화도 기다린다 — 그 전에 넣으면 옛 스냅샷이 실시간 문서와 합쳐져 유령 노드가 남고,
+  // view 등급은 그 주입분을 서버가 버려서 본인 화면에만 영구히 남는다.
   useEffect(() => {
     if (!indexeddbSynced || hydratedRef.current) return;
+    const collabOff = wsStatus === 'disconnected';
+    if (!wsSynced && !collabOff && !syncWaitOver) return;
     hydratedRef.current = true;
     hydrateIfEmpty(initialGraph.nodes, initialGraph.edges);
-  }, [indexeddbSynced, initialGraph, hydrateIfEmpty]);
+  }, [indexeddbSynced, wsSynced, wsStatus, syncWaitOver, initialGraph, hydrateIfEmpty]);
 
   return (
     <>

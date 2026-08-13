@@ -10,6 +10,7 @@ import { bindNodeStore, unbindNodeStore } from '@/stores/nodeStore';
 export function useYjs(canvasId: string, shareToken?: string | null): void {
   const setStatus = useYjsStore((s) => s.setStatus);
   const setIndexeddbSynced = useYjsStore((s) => s.setIndexeddbSynced);
+  const setWsSynced = useYjsStore((s) => s.setWsSynced);
   useEffect(() => {
     const { doc, provider, persistence } = acquire(canvasId, shareToken ?? null);
     bindNodeStore(doc);
@@ -21,6 +22,11 @@ export function useYjs(canvasId: string, shareToken?: string | null): void {
     const onStatus = (event: { status: YjsStatus }) => setStatus(event.status);
     provider.on('status', onStatus);
 
+    // 첫 동기화가 끝나야 문서에 뭐가 있는지 알 수 있다 — 그 전에 스냅샷을 넣으면 합쳐져 버린다.
+    setWsSynced(provider.synced);
+    const onSync = (isSynced: boolean) => setWsSynced(isSynced);
+    provider.on('sync', onSync);
+
     // IndexedDB hydrate가 끝나야 hydrateIfEmpty가 안전 — 끝나면 store에 알린다.
     if (persistence.synced) {
       setIndexeddbSynced(true);
@@ -29,11 +35,13 @@ export function useYjs(canvasId: string, shareToken?: string | null): void {
     }
     return () => {
       provider.off('status', onStatus);
+      provider.off('sync', onSync);
       unbindNodeStore();
       release(canvasId);
       // unmount 후 status를 정리 — 다음 마운트에서 다시 connecting부터.
       setStatus('disconnected');
       setIndexeddbSynced(false);
+      setWsSynced(false);
     };
-  }, [canvasId, shareToken, setStatus, setIndexeddbSynced]);
+  }, [canvasId, shareToken, setStatus, setIndexeddbSynced, setWsSynced]);
 }
