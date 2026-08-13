@@ -50,8 +50,8 @@ export function CanvasView({
   // 자동저장은 편집 권한이 있을 때만(owner·edit). demo는 항상 비활성.
   const status = useAutosave({ canvasId, enabled: !demo && canEdit(role) });
   // Y.Doc · WebsocketProvider + nodeStore 바인딩 + 멀티커서 awareness.
-  useYjs(canvasId);
-  useAwareness(canvasId);
+  useYjs(canvasId, shareToken ?? null);
+  useAwareness(canvasId, shareToken ?? null);
   const hydratedRef = useRef(false);
 
   // 현재 role을 roleStore에 동기화 — 자식 UI가 canEdit/canManage로 차단 여부 판단.

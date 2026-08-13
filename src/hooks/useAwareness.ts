@@ -26,10 +26,10 @@ function isAwarenessRawState(value: unknown): value is AwarenessRawState {
  * 다른 peer 변경을 awarenessStore에 반영한다. 본인은 peers에서 제외.
  * provider 인스턴스는 acquire/release 패턴으로 useYjs와 refCount 공유.
  */
-export function useAwareness(canvasId: string): void {
+export function useAwareness(canvasId: string, shareToken: string | null): void {
   const setPeers = useAwarenessStore((s) => s.setPeers);
   useEffect(() => {
-    const { provider } = acquire(canvasId);
+    const { provider } = acquire(canvasId, shareToken);
     const awareness = provider.awareness;
     const user = getOrCreateUser();
     awareness.setLocalStateField('user', user);
@@ -88,5 +88,5 @@ export function useAwareness(canvasId: string): void {
       setPeers(new Map());
       release(canvasId);
     };
-  }, [canvasId, setPeers]);
+  }, [canvasId, shareToken, setPeers]);
 }

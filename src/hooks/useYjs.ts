@@ -7,11 +7,11 @@ import { bindNodeStore, unbindNodeStore } from '@/stores/nodeStore';
  * canvasId(room) 단위로 Y.Doc + WebsocketProvider를 잡고, nodeStore을 Y.Doc에 바인딩한 뒤
  * 연결 상태를 yjsStore에 반영한다. 컴포넌트 unmount·canvasId 변경 시 unbind + release.
  */
-export function useYjs(canvasId: string): void {
+export function useYjs(canvasId: string, shareToken?: string | null): void {
   const setStatus = useYjsStore((s) => s.setStatus);
   const setIndexeddbSynced = useYjsStore((s) => s.setIndexeddbSynced);
   useEffect(() => {
-    const { doc, provider, persistence } = acquire(canvasId);
+    const { doc, provider, persistence } = acquire(canvasId, shareToken ?? null);
     bindNodeStore(doc);
     // 초기 상태: 핸드셰이크 전. provider.wsconnected 플래그가 즉시 true일 수도 있어 한 번 동기화.
     // 협업 비활성(connect:false)이면 connecting이 아니라 disconnected로 정직하게 표시.
@@ -35,5 +35,5 @@ export function useYjs(canvasId: string): void {
       setStatus('disconnected');
       setIndexeddbSynced(false);
     };
-  }, [canvasId, setStatus, setIndexeddbSynced]);
+  }, [canvasId, shareToken, setStatus, setIndexeddbSynced]);
 }
