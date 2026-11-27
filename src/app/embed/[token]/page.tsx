@@ -1,11 +1,11 @@
-import { notFound } from 'next/navigation';
-import type { Viewport } from 'next';
-import { createShareClient } from '@/lib/supabase/shareServer';
-import { CanvasView } from '../../canvas/[id]/CanvasView';
-import type { CanvasGraph } from '@/lib/supabase/canvases';
+import { notFound } from "next/navigation";
+import type { Viewport } from "next";
+import { createShareClient } from "@/lib/supabase/shareServer";
+import { CanvasView } from "../../canvas/[id]/CanvasView";
+import type { CanvasGraph } from "@/lib/supabase/canvases";
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
@@ -24,9 +24,9 @@ export default async function EmbedCanvasPage({ params }: Props) {
   const { token } = await params;
   const supabase = await createShareClient(token);
   const { data, error } = await supabase
-    .from('canvases')
-    .select('id, title, data, share_role')
-    .eq('share_token', token)
+    .from("canvases")
+    .select("id, title, data, share_role")
+    .eq("share_token", token)
     .maybeSingle();
 
   if (error || !data) notFound();
@@ -36,7 +36,7 @@ export default async function EmbedCanvasPage({ params }: Props) {
       canvasId={data.id}
       title={data.title}
       initialGraph={data.data as CanvasGraph}
-      role={data.share_role ?? 'view'}
+      role={data.share_role ?? "view"}
       shareToken={token}
       embed
     />

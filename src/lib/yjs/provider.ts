@@ -1,9 +1,9 @@
-import * as Y from 'yjs';
-import { WebsocketProvider } from 'y-websocket';
-import { IndexeddbPersistence } from 'y-indexeddb';
-import { createClient } from '@/lib/supabase/client';
+import * as Y from "yjs";
+import { WebsocketProvider } from "y-websocket";
+import { IndexeddbPersistence } from "y-indexeddb";
+import { createClient } from "@/lib/supabase/client";
 
-export type YjsStatus = 'connecting' | 'connected' | 'disconnected';
+export type YjsStatus = "connecting" | "connected" | "disconnected";
 
 interface Bundle {
   doc: Y.Doc;
@@ -20,7 +20,7 @@ function getWsUrl(): string {
   const url = process.env.NEXT_PUBLIC_YJS_WS_URL;
   if (url) return url;
   // 미설정·빈 값: dev는 로컬 Y.js 서버로 연결, 프로덕션은 빈 값으로 둬 협업을 끈다(오프라인 단독 편집).
-  return process.env.NODE_ENV === 'development' ? 'ws://localhost:1234' : '';
+  return process.env.NODE_ENV === "development" ? "ws://localhost:1234" : "";
 }
 
 /**
@@ -28,7 +28,10 @@ function getWsUrl(): string {
  * 같은 canvasId를 두 컴포넌트가 동시에 잡으면 refCount만 증가, 둘 다 release한 뒤에야 destroy.
  * persistence는 Y.Doc 변경을 IndexedDB에 자동 저장하고, 페이지 진입 시 로컬 데이터를 doc에 hydrate한다.
  */
-export function acquire(canvasId: string, shareToken?: string | null): {
+export function acquire(
+  canvasId: string,
+  shareToken?: string | null,
+): {
   doc: Y.Doc;
   provider: WebsocketProvider;
   persistence: IndexeddbPersistence;
@@ -47,13 +50,25 @@ export function acquire(canvasId: string, shareToken?: string | null): {
   const wsUrl = getWsUrl();
   // Y.js 서버가 연결 요청 시점에 토큰을 검증하므로, params에 토큰을 넣기 전에 붙으면 401로 거부된다.
   // 실제 연결은 authorizeAndConnect가 토큰을 넣은 뒤에 시작한다.
-  const provider = new WebsocketProvider(wsUrl || 'ws://localhost:1234', canvasId, doc, {
-    connect: false,
-  });
-  const bundle: Bundle = { doc, provider, persistence, refCount: 1, authSub: null };
+  const provider = new WebsocketProvider(
+    wsUrl || "ws://localhost:1234",
+    canvasId,
+    doc,
+    {
+      connect: false,
+    },
+  );
+  const bundle: Bundle = {
+    doc,
+    provider,
+    persistence,
+    refCount: 1,
+    authSub: null,
+  };
   bundles.set(canvasId, bundle);
   // wsUrl이 비면 협업 off — https 페이지에서의 mixed-content 재연결 시도를 막으려 아예 연결하지 않는다.
-  if (wsUrl !== '') void authorizeAndConnect(canvasId, bundle, shareToken ?? null);
+  if (wsUrl !== "")
+    void authorizeAndConnect(canvasId, bundle, shareToken ?? null);
   return { doc, provider, persistence };
 }
 

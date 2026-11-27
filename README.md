@@ -54,18 +54,18 @@
 
 ## 기술 스택
 
-| 영역 | 사용 기술 |
-|---|---|
-| 프레임워크 | Next.js 16 (App Router) · React 19 · TypeScript |
-| 렌더링 | HTML5 Canvas 직접 렌더 · d3-force (force layout) |
-| 상태 | Zustand (Y.Map 백킹) |
-| 실시간 협업 | Y.js · y-websocket · y-protocols · y-indexeddb |
-| 백엔드 | Supabase (Postgres · Auth · RLS) |
-| AI | Google Gemini (`@google/generative-ai`) |
-| 스타일 | Tailwind CSS v4 · lucide-react |
-| 국제화 | next-intl (한·영·일) |
-| 검증 | Zod · ESLint · Playwright (E2E) · Lighthouse CI |
-| 배포 | Vercel (앱) · Render (Y.js 서버) · Docker Compose (로컬) |
+| 영역        | 사용 기술                                                |
+| ----------- | -------------------------------------------------------- |
+| 프레임워크  | Next.js 16 (App Router) · React 19 · TypeScript          |
+| 렌더링      | HTML5 Canvas 직접 렌더 · d3-force (force layout)         |
+| 상태        | Zustand (Y.Map 백킹)                                     |
+| 실시간 협업 | Y.js · y-websocket · y-protocols · y-indexeddb           |
+| 백엔드      | Supabase (Postgres · Auth · RLS)                         |
+| AI          | Google Gemini (`@google/generative-ai`)                  |
+| 스타일      | Tailwind CSS v4 · lucide-react                           |
+| 국제화      | next-intl (한·영·일)                                     |
+| 검증        | Zod · ESLint · Playwright (E2E) · Lighthouse CI          |
+| 배포        | Vercel (앱) · Render (Y.js 서버) · Docker Compose (로컬) |
 
 ---
 
@@ -121,11 +121,11 @@
 cp .env.local.example .env.local
 ```
 
-| 키 | 용도 |
-|---|---|
-| `GEMINI_API_KEY` | AI 마인드맵 생성 |
-| `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 인증·저장 |
-| `NEXT_PUBLIC_YJS_WS_URL` | 협업 WebSocket (로컬 기본 `ws://localhost:1234`) |
+| 키                                                                  | 용도                                             |
+| ------------------------------------------------------------------- | ------------------------------------------------ |
+| `GEMINI_API_KEY`                                                    | AI 마인드맵 생성                                 |
+| `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 인증·저장                                        |
+| `NEXT_PUBLIC_YJS_WS_URL`                                            | 협업 WebSocket (로컬 기본 `ws://localhost:1234`) |
 
 ```bash
 pnpm install

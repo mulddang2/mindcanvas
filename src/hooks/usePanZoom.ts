@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, type RefObject } from 'react';
-import { useCanvasStore } from '@/stores/canvasStore';
+import { useEffect, type RefObject } from "react";
+import { useCanvasStore } from "@/stores/canvasStore";
 
 const ZOOM_STEP = 1.1;
 
@@ -34,7 +34,7 @@ export function usePanZoom(ref: RefObject<HTMLCanvasElement | null>): void {
         // ignore
       }
       if (activePointers.size === 1) {
-        el.style.cursor = 'grabbing';
+        el.style.cursor = "grabbing";
       } else if (activePointers.size === 2) {
         const pts = [...activePointers.values()];
         pinchPrevDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -65,10 +65,11 @@ export function usePanZoom(ref: RefObject<HTMLCanvasElement | null>): void {
     const onPointerUp = (e: PointerEvent) => {
       if (!activePointers.has(e.pointerId)) return;
       activePointers.delete(e.pointerId);
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      if (el.hasPointerCapture(e.pointerId))
+        el.releasePointerCapture(e.pointerId);
       // 2 → 1 전환: pinch 종료, 남은 포인터의 최신 위치는 Map에 이미 있어 pan jump 없음.
       if (activePointers.size < 2) pinchPrevDist = null;
-      if (activePointers.size === 0) el.style.cursor = 'grab';
+      if (activePointers.size === 0) el.style.cursor = "grab";
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -78,19 +79,19 @@ export function usePanZoom(ref: RefObject<HTMLCanvasElement | null>): void {
       zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor);
     };
 
-    el.style.cursor = 'grab';
-    el.addEventListener('pointerdown', onPointerDown);
-    el.addEventListener('pointermove', onPointerMove);
-    el.addEventListener('pointerup', onPointerUp);
-    el.addEventListener('pointercancel', onPointerUp);
-    el.addEventListener('wheel', onWheel, { passive: false });
+    el.style.cursor = "grab";
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
 
     return () => {
-      el.removeEventListener('pointerdown', onPointerDown);
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerup', onPointerUp);
-      el.removeEventListener('pointercancel', onPointerUp);
-      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+      el.removeEventListener("wheel", onWheel);
     };
   }, [ref, panBy, zoomAt]);
 }

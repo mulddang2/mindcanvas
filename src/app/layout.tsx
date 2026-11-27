@@ -1,20 +1,24 @@
-import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
-import './globals.css';
-import { ThemeProvider } from '@/components/theme/ThemeProvider';
-import { I18nProvider } from '@/components/i18n/I18nProvider';
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import "./globals.css";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
 
 export const metadata: Metadata = {
-  title: 'MindCanvas',
-  description: 'AI 협업 마인드맵 / 플로우 차트 SaaS',
-  manifest: '/manifest.json',
-  applicationName: 'MindCanvas',
-  appleWebApp: { capable: true, title: 'MindCanvas', statusBarStyle: 'default' },
+  title: "MindCanvas",
+  description: "AI 협업 마인드맵 / 플로우 차트 SaaS",
+  manifest: "/manifest.json",
+  applicationName: "MindCanvas",
+  appleWebApp: {
+    capable: true,
+    title: "MindCanvas",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1f2933',
-  width: 'device-width',
+  themeColor: "#1f2933",
+  width: "device-width",
   initialScale: 1,
 };
 
@@ -44,7 +48,7 @@ export default function RootLayout({
           <I18nProvider>{children}</I18nProvider>
         </ThemeProvider>
         {/* Service Worker 등록 — production에서만 활성, dev는 HMR과 충돌 방지를 위해 skip. */}
-        {process.env.NODE_ENV === 'production' && (
+        {process.env.NODE_ENV === "production" && (
           <Script id="sw-register" strategy="afterInteractive">
             {`
               if ('serviceWorker' in navigator) {

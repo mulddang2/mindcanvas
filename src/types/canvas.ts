@@ -19,17 +19,11 @@ export interface WorldBounds {
 }
 
 /** 노드 종류. 기본값 'text'. */
-export type NodeType = 'text' | 'checkbox' | 'image';
+export type NodeType = "text" | "checkbox" | "image";
 
 /** 노드 카테고리 색. semantic name으로 두면 추후 다크모드(M11) 매핑 교체가 쉽다. */
 export type NodeColor =
-  | 'default'
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'blue'
-  | 'purple';
+  "default" | "red" | "orange" | "yellow" | "green" | "blue" | "purple";
 
 export interface CanvasNode {
   id: string;

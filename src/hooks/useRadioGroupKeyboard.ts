@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef } from "react";
 
 /**
  * WAI-ARIA radiogroup 키보드 패턴 — 좌·우(또는 상·하) 방향키로 선택을 순환,
@@ -24,11 +24,12 @@ export function useRadioGroupKeyboard<T extends string>(
     (e: React.KeyboardEvent) => {
       const idx = values.indexOf(current);
       let next = idx;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % values.length;
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
+      if (e.key === "ArrowRight" || e.key === "ArrowDown")
+        next = (idx + 1) % values.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp")
         next = (idx - 1 + values.length) % values.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = values.length - 1;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = values.length - 1;
       else return;
       e.preventDefault();
       const v = values[next];

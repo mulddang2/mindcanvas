@@ -1,10 +1,10 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 
-export type Locale = 'ko' | 'en' | 'ja';
+export type Locale = "ko" | "en" | "ja";
 
-export const LOCALES: Locale[] = ['ko', 'en', 'ja'];
-export const DEFAULT_LOCALE: Locale = 'ko';
+export const LOCALES: Locale[] = ["ko", "en", "ja"];
+export const DEFAULT_LOCALE: Locale = "ko";
 
 interface LocaleStore {
   locale: Locale;
@@ -18,7 +18,7 @@ export const useLocaleStore = create<LocaleStore>()(
       setLocale: (locale) => set({ locale }),
     }),
     {
-      name: 'mindcanvas:locale',
+      name: "mindcanvas:locale",
       storage: createJSONStorage(() => localStorage),
     },
   ),

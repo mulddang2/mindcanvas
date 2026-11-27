@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { useNodeStore } from '@/stores/nodeStore';
-import { createClient } from '@/lib/supabase/client';
+import { useEffect, useRef, useState } from "react";
+import { useNodeStore } from "@/stores/nodeStore";
+import { createClient } from "@/lib/supabase/client";
 
 const DEBOUNCE_MS = 3000;
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 interface Options {
   canvasId: string;
@@ -22,7 +22,7 @@ interface Options {
 export function useAutosave({ canvasId, enabled }: Options): SaveStatus {
   const nodes = useNodeStore((s) => s.nodes);
   const edges = useNodeStore((s) => s.edges);
-  const [status, setStatus] = useState<SaveStatus>('idle');
+  const [status, setStatus] = useState<SaveStatus>("idle");
   // 첫 effect 실행은 hydrate 직후라 저장 trigger에서 제외한다.
   const skipNextRef = useRef(true);
 
@@ -33,14 +33,14 @@ export function useAutosave({ canvasId, enabled }: Options): SaveStatus {
       return;
     }
 
-    setStatus('saving');
+    setStatus("saving");
     const timer = setTimeout(async () => {
       const supabase = createClient();
       const { error } = await supabase
-        .from('canvases')
+        .from("canvases")
         .update({ data: { nodes, edges } })
-        .eq('id', canvasId);
-      setStatus(error ? 'error' : 'saved');
+        .eq("id", canvasId);
+      setStatus(error ? "error" : "saved");
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);

@@ -1,4 +1,4 @@
-import type { CanvasNode, Point } from '@/types/canvas';
+import type { CanvasNode, Point } from "@/types/canvas";
 
 /** 베지어 곡선 한 개를 이루는 시작·끝 앵커와 두 제어점. */
 export interface EdgePath {

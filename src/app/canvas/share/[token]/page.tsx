@@ -1,11 +1,11 @@
-import { notFound } from 'next/navigation';
-import type { Viewport } from 'next';
-import { createShareClient } from '@/lib/supabase/shareServer';
-import { CanvasView } from '../../[id]/CanvasView';
-import type { CanvasGraph } from '@/lib/supabase/canvases';
+import { notFound } from "next/navigation";
+import type { Viewport } from "next";
+import { createShareClient } from "@/lib/supabase/shareServer";
+import { CanvasView } from "../../[id]/CanvasView";
+import type { CanvasGraph } from "@/lib/supabase/canvases";
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
@@ -24,9 +24,9 @@ export default async function SharedCanvasPage({ params }: Props) {
   const { token } = await params;
   const supabase = await createShareClient(token);
   const { data, error } = await supabase
-    .from('canvases')
-    .select('id, title, data, share_role, owner_id')
-    .eq('share_token', token)
+    .from("canvases")
+    .select("id, title, data, share_role, owner_id")
+    .eq("share_token", token)
     .maybeSingle();
 
   if (error || !data) notFound();
@@ -35,7 +35,8 @@ export default async function SharedCanvasPage({ params }: Props) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const role = user?.id === data.owner_id ? 'owner' : (data.share_role ?? 'view');
+  const role =
+    user?.id === data.owner_id ? "owner" : (data.share_role ?? "view");
 
   return (
     <CanvasView

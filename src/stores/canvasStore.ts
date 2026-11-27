@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import type { Viewport } from '@/types/canvas';
-import { zoomViewport, centerViewport } from '@/lib/canvas/transform';
+import { create } from "zustand";
+import type { Viewport } from "@/types/canvas";
+import { zoomViewport, centerViewport } from "@/lib/canvas/transform";
 
 const INITIAL_VIEWPORT: Viewport = { x: 0, y: 0, scale: 1 };
 

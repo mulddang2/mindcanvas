@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useThemeStore } from '@/stores/themeStore';
+import { useEffect } from "react";
+import { useThemeStore } from "@/stores/themeStore";
 
 /**
  * 사용자 선호값을 <html>의 'dark' 클래스로 반영한다.
@@ -15,20 +15,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     const apply = () => {
-      if (preference === 'dark') {
-        root.classList.add('dark');
-      } else if (preference === 'light') {
-        root.classList.remove('dark');
+      if (preference === "dark") {
+        root.classList.add("dark");
+      } else if (preference === "light") {
+        root.classList.remove("dark");
       } else {
-        const osDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        root.classList.toggle('dark', osDark);
+        const osDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        root.classList.toggle("dark", osDark);
       }
     };
     apply();
-    if (preference !== 'system') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    if (preference !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
   }, [preference]);
 
   return <>{children}</>;

@@ -1,5 +1,5 @@
-import type { CanvasNode, Viewport, WorldBounds } from '@/types/canvas';
-import { screenToWorld } from './transform';
+import type { CanvasNode, Viewport, WorldBounds } from "@/types/canvas";
+import { screenToWorld } from "./transform";
 
 /** 현재 화면에 보이는 world 영역. 격자 범위 계산과 노드 culling의 공통 기준. */
 export function getVisibleBounds(
@@ -40,5 +40,10 @@ export function isEdgeVisible(
   const maxX = Math.max(source.x + source.width, target.x + target.width);
   const minY = Math.min(source.y, target.y);
   const maxY = Math.max(source.y + source.height, target.y + target.height);
-  return maxX >= bounds.minX && minX <= bounds.maxX && maxY >= bounds.minY && minY <= bounds.maxY;
+  return (
+    maxX >= bounds.minX &&
+    minX <= bounds.maxX &&
+    maxY >= bounds.minY &&
+    minY <= bounds.maxY
+  );
 }

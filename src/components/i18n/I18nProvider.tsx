@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { NextIntlClientProvider } from 'next-intl';
-import { useLocaleStore, DEFAULT_LOCALE } from '@/stores/localeStore';
-import ko from '../../../messages/ko.json';
-import en from '../../../messages/en.json';
-import ja from '../../../messages/ja.json';
+import { useEffect } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { useLocaleStore, DEFAULT_LOCALE } from "@/stores/localeStore";
+import ko from "../../../messages/ko.json";
+import en from "../../../messages/en.json";
+import ja from "../../../messages/ja.json";
 
 const MESSAGES = { ko, en, ja } as const;
 

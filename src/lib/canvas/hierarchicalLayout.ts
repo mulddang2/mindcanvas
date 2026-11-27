@@ -1,4 +1,4 @@
-import type { CanvasEdge, CanvasNode } from '@/types/canvas';
+import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 
 const HORIZONTAL_GAP = 220;
 const VERTICAL_GAP = 140;

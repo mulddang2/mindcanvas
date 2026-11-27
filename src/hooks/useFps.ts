@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 /**
  * 브라우저 rAF 콜백 호출 빈도를 1초 단위로 집계해서 FPS를 돌려준다.

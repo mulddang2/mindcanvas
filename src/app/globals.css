@@ -1,5 +1,5 @@
-@import 'tailwindcss';
-@import '../styles/tokens.css';
+@import "tailwindcss";
+@import "../styles/tokens.css";
 
 @theme inline {
   --color-background: var(--color-bg);
@@ -30,7 +30,12 @@ body {
 body {
   background: var(--color-bg);
   color: var(--color-fg);
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
 }
 
 /* prefers-reduced-motion 시 transition·animation·smooth scroll을 즉시 멈춤(전정기관 민감 사용자 보호).

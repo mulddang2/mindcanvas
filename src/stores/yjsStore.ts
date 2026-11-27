@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import type { YjsStatus } from '@/lib/yjs/provider';
+import { create } from "zustand";
+import type { YjsStatus } from "@/lib/yjs/provider";
 
 interface YjsStore {
   status: YjsStatus;
@@ -13,7 +13,7 @@ interface YjsStore {
 }
 
 export const useYjsStore = create<YjsStore>((set) => ({
-  status: 'disconnected',
+  status: "disconnected",
   setStatus: (status) => set({ status }),
   indexeddbSynced: false,
   setIndexeddbSynced: (v) => set({ indexeddbSynced: v }),

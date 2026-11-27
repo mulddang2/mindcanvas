@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import type { Point } from '@/types/canvas';
-import type { User } from '@/lib/yjs/awareness';
+import { create } from "zustand";
+import type { Point } from "@/types/canvas";
+import type { User } from "@/lib/yjs/awareness";
 
 export interface PeerState {
   user: User;

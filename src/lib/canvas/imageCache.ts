@@ -13,7 +13,7 @@ export function getCachedImage(url: string): HTMLImageElement | null {
   }
 
   const img = new Image();
-  img.crossOrigin = 'anonymous';
+  img.crossOrigin = "anonymous";
   img.onload = () => listeners.forEach((l) => l());
   img.onerror = () => {
     // 실패한 항목은 캐시에서 제거해 다음 호출에 재시도 가능하게 한다.

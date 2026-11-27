@@ -1,15 +1,15 @@
-import { useEffect } from 'react';
-import { acquire, release } from '@/lib/yjs/provider';
+import { useEffect } from "react";
+import { acquire, release } from "@/lib/yjs/provider";
 import {
   getOrCreateUser,
   makeAuthUser,
   resolveDisplayName,
   setCurrentAwareness,
   type User,
-} from '@/lib/yjs/awareness';
-import { createClient } from '@/lib/supabase/client';
-import { useAwarenessStore, type PeerState } from '@/stores/awarenessStore';
-import type { Point } from '@/types/canvas';
+} from "@/lib/yjs/awareness";
+import { createClient } from "@/lib/supabase/client";
+import { useAwarenessStore, type PeerState } from "@/stores/awarenessStore";
+import type { Point } from "@/types/canvas";
 
 interface AwarenessRawState {
   user?: User;
@@ -18,7 +18,7 @@ interface AwarenessRawState {
 }
 
 function isAwarenessRawState(value: unknown): value is AwarenessRawState {
-  return typeof value === 'object' && value !== null;
+  return typeof value === "object" && value !== null;
 }
 
 /**
@@ -26,28 +26,34 @@ function isAwarenessRawState(value: unknown): value is AwarenessRawState {
  * 다른 peer 변경을 awarenessStore에 반영한다. 본인은 peers에서 제외.
  * provider 인스턴스는 acquire/release 패턴으로 useYjs와 refCount 공유.
  */
-export function useAwareness(canvasId: string, shareToken: string | null): void {
+export function useAwareness(
+  canvasId: string,
+  shareToken: string | null,
+): void {
   const setPeers = useAwarenessStore((s) => s.setPeers);
   useEffect(() => {
     const { provider } = acquire(canvasId, shareToken);
     const awareness = provider.awareness;
     const user = getOrCreateUser();
-    awareness.setLocalStateField('user', user);
-    awareness.setLocalStateField('cursor', null);
-    awareness.setLocalStateField('editingId', null);
+    awareness.setLocalStateField("user", user);
+    awareness.setLocalStateField("cursor", null);
+    awareness.setLocalStateField("editingId", null);
     setCurrentAwareness(awareness);
 
     // DB 모드(비-demo)에서 로그인 사용자가 있으면 익명 라벨을 실제 이름으로 덮어쓴다.
     // 익명 user를 먼저 set해 두므로 auth 조회가 끝나기 전에도 커서는 보인다.
     let cancelled = false;
-    if (canvasId !== 'demo') {
+    if (canvasId !== "demo") {
       createClient()
         .auth.getUser()
         .then(({ data }) => {
           if (cancelled || !data.user) return;
           const meta = data.user.user_metadata as Record<string, unknown>;
           const name = resolveDisplayName(meta, data.user.email, user.name);
-          awareness.setLocalStateField('user', makeAuthUser(data.user.id, name));
+          awareness.setLocalStateField(
+            "user",
+            makeAuthUser(data.user.id, name),
+          );
         });
     }
 
@@ -77,10 +83,10 @@ export function useAwareness(canvasId: string, shareToken: string | null): void 
       });
     };
     refresh();
-    awareness.on('change', scheduleRefresh);
+    awareness.on("change", scheduleRefresh);
     return () => {
       cancelled = true;
-      awareness.off('change', scheduleRefresh);
+      awareness.off("change", scheduleRefresh);
       if (rafId !== null) cancelAnimationFrame(rafId);
       // 본인 state를 비워 다른 탭의 peers에서 즉시 사라지게 한다.
       awareness.setLocalState(null);

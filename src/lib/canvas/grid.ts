@@ -1,14 +1,14 @@
-import type { Viewport } from '@/types/canvas';
-import { getVisibleBounds } from './viewport';
+import type { Viewport } from "@/types/canvas";
+import { getVisibleBounds } from "./viewport";
 
 const BASE_STEP = 50;
 const MIN_SCREEN_SPACING = 24;
 const MAX_SCREEN_SPACING = 96;
 const MAJOR_EVERY = 5;
 
-const MINOR_COLOR = '#eceef1';
-const MAJOR_COLOR = '#dcdfe4';
-const AXIS_COLOR = '#c4c9d1';
+const MINOR_COLOR = "#eceef1";
+const MAJOR_COLOR = "#dcdfe4";
+const AXIS_COLOR = "#c4c9d1";
 
 /**
  * zoom 배율에 맞춰 world 격자 간격을 2배/절반으로 조정해 화면상 간격을

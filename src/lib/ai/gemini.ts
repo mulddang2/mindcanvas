@@ -1,7 +1,7 @@
-import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
-import { z } from 'zod';
+import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
+import { z } from "zod";
 
-const MODEL = 'gemini-2.5-flash';
+const MODEL = "gemini-2.5-flash";
 const MAX_BRANCHES = 8;
 const MAX_CHILDREN = 5;
 
@@ -25,13 +25,16 @@ const RESPONSE_SCHEMA = {
         type: SchemaType.OBJECT,
         properties: {
           label: { type: SchemaType.STRING },
-          children: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+          children: {
+            type: SchemaType.ARRAY,
+            items: { type: SchemaType.STRING },
+          },
         },
-        required: ['label'],
+        required: ["label"],
       },
     },
   },
-  required: ['root', 'branches'],
+  required: ["root", "branches"],
 };
 
 // 응답 런타임 검증. Gemini가 스키마를 지키더라도 빈 라벨·과도 항목은 한 번 더 거른다.
@@ -41,7 +44,10 @@ export const mindmapSchema = z.object({
     .array(
       z.object({
         label: z.string().trim().min(1).max(40),
-        children: z.array(z.string().trim().min(1).max(40)).max(MAX_CHILDREN).default([]),
+        children: z
+          .array(z.string().trim().min(1).max(40))
+          .max(MAX_CHILDREN)
+          .default([]),
       }),
     )
     .min(1)
@@ -52,14 +58,15 @@ export type Mindmap = z.infer<typeof mindmapSchema>;
 
 export async function generateMindmap(topic: string): Promise<Mindmap> {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error('GEMINI_API_KEY 환경 변수가 설정되지 않았습니다');
+  if (!apiKey)
+    throw new Error("GEMINI_API_KEY 환경 변수가 설정되지 않았습니다");
 
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
     model: MODEL,
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: {
-      responseMimeType: 'application/json',
+      responseMimeType: "application/json",
       // SchemaType은 SDK의 enum이고 responseSchema 시그니처가 Schema를 요구하지만
       // 실제 구조는 호환된다. 캐스팅 외에 더 깔끔한 방법이 없다.
       responseSchema: RESPONSE_SCHEMA as never,

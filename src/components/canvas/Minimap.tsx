@@ -1,19 +1,24 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { useNodeStore } from '@/stores/nodeStore';
-import { getNodeColor } from '@/lib/canvas/nodeColors';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { useNodeStore } from "@/stores/nodeStore";
+import { getNodeColor } from "@/lib/canvas/nodeColors";
 
 const MINIMAP_W = 200;
 const MINIMAP_H = 140;
 const PADDING = 12;
 // default 색의 border는 옅은 회색이라 미니맵 점에서 잘 안 보이므로 별도 fallback을 둔다.
-const NODE_FILL_DEFAULT = '#94a3b8';
-const NODE_FILL_SELECTED = '#2563eb';
-const VIEWPORT_STROKE = '#2563eb';
-const BG_FILL = '#ffffff';
-const BORDER = '#e2e8f0';
+const NODE_FILL_DEFAULT = "#94a3b8";
+const NODE_FILL_SELECTED = "#2563eb";
+const VIEWPORT_STROKE = "#2563eb";
+const BG_FILL = "#ffffff";
+const BORDER = "#e2e8f0";
 
 /**
  * 우상단에 떠 있는 미니맵. 모든 노드를 축소해서 보여주고 현재 viewport를 사각형으로 overlay.
@@ -27,20 +32,25 @@ export function Minimap() {
   const viewport = useCanvasStore((s) => s.viewport);
   const centerOn = useCanvasStore((s) => s.centerOn);
   // 그릴 때 계산한 world→minimap 변환. 클릭 핸들러가 역변환(minimap→world)에 쓴다.
-  const transformRef = useRef<{ scale: number; offsetX: number; offsetY: number } | null>(null);
+  const transformRef = useRef<{
+    scale: number;
+    offsetX: number;
+    offsetY: number;
+  } | null>(null);
   // 창 크기 변경 시 viewport 사각형이 stale되지 않도록 별도 state로 추적.
   const [windowSize, setWindowSize] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
-    const update = () => setWindowSize({ w: window.innerWidth, h: window.innerHeight });
+    const update = () =>
+      setWindowSize({ w: window.innerWidth, h: window.innerHeight });
     update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     if (windowSize.w === 0) return; // 초기 mount 직후 update 이전엔 그리지 않음.
 
@@ -88,8 +98,9 @@ export function Minimap() {
       if (selectedIds.has(n.id)) {
         ctx.fillStyle = NODE_FILL_SELECTED;
       } else {
-        const color = n.color ?? 'default';
-        ctx.fillStyle = color === 'default' ? NODE_FILL_DEFAULT : getNodeColor(n).border;
+        const color = n.color ?? "default";
+        ctx.fillStyle =
+          color === "default" ? NODE_FILL_DEFAULT : getNodeColor(n).border;
       }
       ctx.fillRect(
         offsetX + n.x * scale,

@@ -1,5 +1,5 @@
-import { useRoleStore } from '@/stores/roleStore';
-import { canEdit, canManage } from '@/lib/supabase/permissions';
+import { useRoleStore } from "@/stores/roleStore";
+import { canEdit, canManage } from "@/lib/supabase/permissions";
 
 /** 본인 시점에서 편집 가능 여부. owner·edit이면 true. UI 차단 결정에 사용. */
 export function useCanEdit(): boolean {

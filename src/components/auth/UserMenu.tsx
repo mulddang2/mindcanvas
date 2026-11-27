@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { LogOut } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { useEffect, useState } from "react";
+import { LogOut } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 interface User {
   email: string;
@@ -20,7 +20,7 @@ export function UserMenu() {
       if (!data.user) return;
       const meta = data.user.user_metadata as Record<string, unknown>;
       setUser({
-        email: data.user.email ?? '',
+        email: data.user.email ?? "",
         name: (meta.full_name as string) ?? (meta.name as string) ?? null,
         avatar: (meta.avatar_url as string) ?? (meta.picture as string) ?? null,
       });

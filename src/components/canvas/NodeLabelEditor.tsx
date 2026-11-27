@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { useNodeStore } from '@/stores/nodeStore';
-import { worldToScreen } from '@/lib/canvas/transform';
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { useNodeStore } from "@/stores/nodeStore";
+import { worldToScreen } from "@/lib/canvas/transform";
 
 const LABEL_FONT_SIZE = 14;
 const CORNER_RADIUS = 10;
-const TEXT_COLOR = '#1f2933';
-const BORDER_COLOR = '#2563eb';
+const TEXT_COLOR = "#1f2933";
+const BORDER_COLOR = "#2563eb";
 
 /**
  * 편집 중인 노드 자리에 input을 띄워 라벨을 인라인 편집한다.
@@ -18,14 +18,16 @@ const BORDER_COLOR = '#2563eb';
 export function NodeLabelEditor() {
   const editingId = useNodeStore((state) => state.editingId);
   const node = useNodeStore((state) =>
-    state.editingId ? state.nodes.find((n) => n.id === state.editingId) ?? null : null,
+    state.editingId
+      ? (state.nodes.find((n) => n.id === state.editingId) ?? null)
+      : null,
   );
   const viewport = useCanvasStore((state) => state.viewport);
   const commitEdit = useNodeStore((state) => state.commitEdit);
   const cancelEdit = useNodeStore((state) => state.cancelEdit);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState("");
   const composingRef = useRef(false);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export function NodeLabelEditor() {
   const width = node.width * scale;
   const height = node.height * scale;
   const style: CSSProperties = {
-    position: 'absolute',
+    position: "absolute",
     left: x,
     top: y,
     width,
@@ -77,12 +79,12 @@ export function NodeLabelEditor() {
         composingRef.current = false;
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' && !composingRef.current) {
+        if (e.key === "Enter" && !composingRef.current) {
           e.preventDefault();
           commitEdit(value);
           return;
         }
-        if (e.key === 'Escape') {
+        if (e.key === "Escape") {
           e.preventDefault();
           cancelEdit();
           return;

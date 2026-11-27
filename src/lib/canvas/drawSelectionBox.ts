@@ -1,8 +1,8 @@
-import type { Viewport, WorldBounds } from '@/types/canvas';
-import { worldToScreen } from './transform';
+import type { Viewport, WorldBounds } from "@/types/canvas";
+import { worldToScreen } from "./transform";
 
-const FILL = 'rgba(37, 99, 235, 0.1)';
-const BORDER = '#2563eb';
+const FILL = "rgba(37, 99, 235, 0.1)";
+const BORDER = "#2563eb";
 
 /** Shift+드래그 영역 선택 박스를 반투명 사각형으로 그린다. */
 export function drawSelectionBox(

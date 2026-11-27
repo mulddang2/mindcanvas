@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useCanvasStore } from '@/stores/canvasStore';
-import { useAwarenessStore } from '@/stores/awarenessStore';
-import { worldToScreen } from '@/lib/canvas/transform';
-import { NODE_COLORS } from '@/lib/canvas/nodeColors';
+import { useCanvasStore } from "@/stores/canvasStore";
+import { useAwarenessStore } from "@/stores/awarenessStore";
+import { worldToScreen } from "@/lib/canvas/transform";
+import { NODE_COLORS } from "@/lib/canvas/nodeColors";
 
 /**
  * 다른 사용자(peers)의 마우스 커서를 캔버스 위에 SVG 화살표 + 이름 라벨로 그린다.
@@ -29,7 +29,7 @@ export function Cursors() {
               width="24"
               height="24"
               viewBox="0 0 24 24"
-              style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.25))' }}
+              style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.25))" }}
             >
               <path
                 d="M2 2 L2 19 L7 15 L11 22 L14 21 L10 14 L17 14 Z"

@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { useNodeStore } from '@/stores/nodeStore';
-import { InfiniteCanvas } from '@/components/canvas/InfiniteCanvas';
-import { AiPromptBar } from '@/components/canvas/AiPromptBar';
-import { Toolbar } from '@/components/canvas/Toolbar';
-import { ContextMenu } from '@/components/canvas/ContextMenu';
-import { CanvasTitle } from '@/components/canvas/CanvasTitle';
-import { Minimap } from '@/components/canvas/Minimap';
-import { Cursors } from '@/components/canvas/Cursors';
-import { UserMenu } from '@/components/auth/UserMenu';
-import { useAutosave } from '@/hooks/useAutosave';
-import { useYjs } from '@/hooks/useYjs';
-import { useAwareness } from '@/hooks/useAwareness';
-import { useRoleStore } from '@/stores/roleStore';
-import { useShareTokenStore } from '@/stores/shareTokenStore';
-import { useYjsStore } from '@/stores/yjsStore';
-import { canEdit, type CanvasRole } from '@/lib/supabase/permissions';
-import type { CanvasGraph } from '@/lib/supabase/canvases';
+import { useEffect, useRef, useState } from "react";
+import { useNodeStore } from "@/stores/nodeStore";
+import { InfiniteCanvas } from "@/components/canvas/InfiniteCanvas";
+import { AiPromptBar } from "@/components/canvas/AiPromptBar";
+import { Toolbar } from "@/components/canvas/Toolbar";
+import { ContextMenu } from "@/components/canvas/ContextMenu";
+import { CanvasTitle } from "@/components/canvas/CanvasTitle";
+import { Minimap } from "@/components/canvas/Minimap";
+import { Cursors } from "@/components/canvas/Cursors";
+import { UserMenu } from "@/components/auth/UserMenu";
+import { useAutosave } from "@/hooks/useAutosave";
+import { useYjs } from "@/hooks/useYjs";
+import { useAwareness } from "@/hooks/useAwareness";
+import { useRoleStore } from "@/stores/roleStore";
+import { useShareTokenStore } from "@/stores/shareTokenStore";
+import { useYjsStore } from "@/stores/yjsStore";
+import { canEdit, type CanvasRole } from "@/lib/supabase/permissions";
+import type { CanvasGraph } from "@/lib/supabase/canvases";
 
 interface Props {
   canvasId: string;
@@ -42,7 +42,7 @@ export function CanvasView({
   title,
   initialGraph,
   demo = false,
-  role = 'owner',
+  role = "owner",
   shareToken,
   embed = false,
 }: Props) {
@@ -74,7 +74,10 @@ export function CanvasView({
   // 협업 문서가 늦게 도착하면 스냅샷을 넣을지 판단할 수 없다 — 이 시간이 지나면 스냅샷으로 채운다.
   const [syncWaitOver, setSyncWaitOver] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setSyncWaitOver(true), HYDRATE_SYNC_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => setSyncWaitOver(true),
+      HYDRATE_SYNC_TIMEOUT_MS,
+    );
     return () => clearTimeout(timer);
   }, []);
 
@@ -84,11 +87,18 @@ export function CanvasView({
   // view 등급은 그 주입분을 서버가 버려서 본인 화면에만 영구히 남는다.
   useEffect(() => {
     if (!indexeddbSynced || hydratedRef.current) return;
-    const collabOff = wsStatus === 'disconnected';
+    const collabOff = wsStatus === "disconnected";
     if (!wsSynced && !collabOff && !syncWaitOver) return;
     hydratedRef.current = true;
     hydrateIfEmpty(initialGraph.nodes, initialGraph.edges);
-  }, [indexeddbSynced, wsSynced, wsStatus, syncWaitOver, initialGraph, hydrateIfEmpty]);
+  }, [
+    indexeddbSynced,
+    wsSynced,
+    wsStatus,
+    syncWaitOver,
+    initialGraph,
+    hydrateIfEmpty,
+  ]);
 
   return (
     <>
@@ -100,7 +110,7 @@ export function CanvasView({
         <CanvasTitle
           canvasId={canvasId}
           initialTitle={title}
-          editable={!demo && role === 'owner'}
+          editable={!demo && role === "owner"}
           status={status}
         />
       )}

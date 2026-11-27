@@ -1,4 +1,4 @@
-import type { CanvasEdge, CanvasNode } from '@/types/canvas';
+import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 
 const DEFAULT_NODE_WIDTH = 160;
 const DEFAULT_NODE_HEIGHT = 64;
@@ -11,7 +11,10 @@ const SPACE_PER_NODE = 200;
  * - 라벨: "노드 N"
  * - 엣지: 각 노드에서 random target 노드로 1개 연결 (총 count 개)
  */
-export function seedTestGraph(count: number): { nodes: CanvasNode[]; edges: CanvasEdge[] } {
+export function seedTestGraph(count: number): {
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+} {
   const nodes: CanvasNode[] = [];
   const edges: CanvasEdge[] = [];
   const area = Math.ceil(Math.sqrt(count)) * SPACE_PER_NODE;

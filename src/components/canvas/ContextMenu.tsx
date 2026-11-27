@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import type { ChangeEvent } from 'react';
+import { useEffect, useRef } from "react";
+import type { ChangeEvent } from "react";
 import {
   Pencil,
   Copy,
@@ -15,14 +15,14 @@ import {
   Zap,
   MousePointerSquareDashed,
   type LucideIcon,
-} from 'lucide-react';
-import type { NodeColor } from '@/types/canvas';
-import { useNodeStore } from '@/stores/nodeStore';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { uploadCanvasImage } from '@/lib/supabase/storage';
-import { seedTestGraph } from '@/lib/canvas/seedTestGraph';
-import { NODE_COLORS, NODE_COLOR_ORDER } from '@/lib/canvas/nodeColors';
-import { useCanEdit } from '@/hooks/usePermissions';
+} from "lucide-react";
+import type { NodeColor } from "@/types/canvas";
+import { useNodeStore } from "@/stores/nodeStore";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { uploadCanvasImage } from "@/lib/supabase/storage";
+import { seedTestGraph } from "@/lib/canvas/seedTestGraph";
+import { NODE_COLORS, NODE_COLOR_ORDER } from "@/lib/canvas/nodeColors";
+import { useCanEdit } from "@/hooks/usePermissions";
 
 /** 캔버스 우클릭 시 떠오르는 컨텍스트 메뉴. 대상에 따라 항목이 달라진다. */
 export function ContextMenu() {
@@ -42,21 +42,21 @@ export function ContextMenu() {
   const resetViewport = useCanvasStore((s) => s.resetViewport);
   // 우클릭 대상 노드의 현재 타입을 확인해 메뉴 라벨을 동적으로 정한다.
   const targetNodeType = useNodeStore((s) =>
-    menu?.target?.type === 'node'
-      ? s.nodes.find((n) => n.id === menu.target!.id)?.type ?? 'text'
+    menu?.target?.type === "node"
+      ? (s.nodes.find((n) => n.id === menu.target!.id)?.type ?? "text")
       : null,
   );
   // 같은 색 일괄 선택·현재 색 표시에 쓰는 대상 노드의 색.
   const targetNodeColor = useNodeStore((s) =>
-    menu?.target?.type === 'node'
-      ? (s.nodes.find((n) => n.id === menu.target!.id)?.color ?? 'default')
+    menu?.target?.type === "node"
+      ? (s.nodes.find((n) => n.id === menu.target!.id)?.color ?? "default")
       : null,
   );
   const selectedIds = useNodeStore((s) => s.selectedIds);
   const canEdit = useCanEdit();
   // 우클릭 시점에 selectedIds에 포함돼 있으면 다중 적용, 아니면 target 단일 적용.
   const getApplyTargetIds = () => {
-    if (menu?.target?.type !== 'node') return [];
+    if (menu?.target?.type !== "node") return [];
     const id = menu.target.id;
     return selectedIds.has(id) ? [...selectedIds] : [id];
   };
@@ -73,17 +73,17 @@ export function ContextMenu() {
       setContextMenu(null);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setContextMenu(null);
+      if (e.key === "Escape") setContextMenu(null);
     };
     // 메뉴를 띄운 contextmenu 이벤트와 같은 사이클의 mousedown이 즉시 닫는 일을 피하기 위해 다음 프레임에 등록.
     const id = requestAnimationFrame(() => {
-      window.addEventListener('mousedown', onMouseDown);
-      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener("mousedown", onMouseDown);
+      window.addEventListener("keydown", onKeyDown);
     });
     return () => {
       cancelAnimationFrame(id);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [menu, setContextMenu]);
 
@@ -91,7 +91,7 @@ export function ContextMenu() {
 
   const onPickImage = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    e.target.value = '';
+    e.target.value = "";
     const pos = pendingWorldRef.current;
     pendingWorldRef.current = null;
     if (!file || !pos) return;
@@ -99,7 +99,7 @@ export function ContextMenu() {
       const url = await uploadCanvasImage(file);
       addImageNode(pos.x, pos.y, url);
     } catch (err) {
-      alert(err instanceof Error ? err.message : '업로드 실패');
+      alert(err instanceof Error ? err.message : "업로드 실패");
     }
   };
 
@@ -128,7 +128,7 @@ export function ContextMenu() {
         className="fixed z-20 min-w-45 rounded-md bg-white py-1 shadow-lg ring-1 ring-black/10"
         style={{ left, top }}
       >
-        {menu.target?.type === 'node' && (
+        {menu.target?.type === "node" && (
           <>
             {canEdit && (
               <Item
@@ -151,28 +151,28 @@ export function ContextMenu() {
               />
             )}
             {canEdit &&
-              (targetNodeType === 'checkbox' ? (
+              (targetNodeType === "checkbox" ? (
                 <Item
                   icon={Type}
                   label="텍스트로 전환"
                   onClick={() => {
-                    setNodeType(menu.target!.id, 'text');
+                    setNodeType(menu.target!.id, "text");
                     close();
                   }}
                 />
-              ) : targetNodeType === 'image' ? null : (
+              ) : targetNodeType === "image" ? null : (
                 <Item
                   icon={Square}
                   label="체크박스로 전환"
                   onClick={() => {
-                    setNodeType(menu.target!.id, 'checkbox');
+                    setNodeType(menu.target!.id, "checkbox");
                     close();
                   }}
                 />
               ))}
             {canEdit && (
               <SwatchRow
-                current={targetNodeColor ?? 'default'}
+                current={targetNodeColor ?? "default"}
                 onPick={(color) => {
                   setNodeColor(getApplyTargetIds(), color);
                   close();
@@ -181,9 +181,9 @@ export function ContextMenu() {
             )}
             <Item
               icon={MousePointerSquareDashed}
-              label={`같은 색 모두 선택 (${NODE_COLORS[targetNodeColor ?? 'default'].label})`}
+              label={`같은 색 모두 선택 (${NODE_COLORS[targetNodeColor ?? "default"].label})`}
               onClick={() => {
-                selectByColor(targetNodeColor ?? 'default');
+                selectByColor(targetNodeColor ?? "default");
                 close();
               }}
             />
@@ -202,7 +202,7 @@ export function ContextMenu() {
             )}
           </>
         )}
-        {menu.target?.type === 'edge' && canEdit && (
+        {menu.target?.type === "edge" && canEdit && (
           <Item
             icon={Trash2}
             label="연결선 삭제"
@@ -254,7 +254,7 @@ export function ContextMenu() {
                 close();
               }}
             />
-            {canEdit && process.env.NODE_ENV === 'development' && (
+            {canEdit && process.env.NODE_ENV === "development" && (
               <Item
                 icon={Zap}
                 label="테스트: 1만 노드 생성"
@@ -290,7 +290,7 @@ function Item({
       type="button"
       onClick={onClick}
       className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-neutral-100 ${
-        danger ? 'text-red-600' : 'text-neutral-800'
+        danger ? "text-red-600" : "text-neutral-800"
       }`}
     >
       <Icon size={14} />
@@ -320,9 +320,12 @@ function SwatchRow({
             title={palette.label}
             aria-label={`색상 ${palette.label}`}
             className={`h-4 w-4 rounded-full border transition-transform hover:scale-110 ${
-              isCurrent ? 'ring-2 ring-offset-1 ring-neutral-500' : ''
+              isCurrent ? "ring-2 ring-offset-1 ring-neutral-500" : ""
             }`}
-            style={{ backgroundColor: palette.fill, borderColor: palette.border }}
+            style={{
+              backgroundColor: palette.fill,
+              borderColor: palette.border,
+            }}
           />
         );
       })}
