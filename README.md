@@ -2,7 +2,10 @@
 
 > AI로 초안을 만들고 여러 명이 실시간으로 함께 편집하는 마인드맵 / 플로우 차트 SaaS.
 
-[mind-canvas-green.vercel.app](https://mind-canvas-green.vercel.app)
+| 구분 | 링크 | 비고 |
+| :--- | :--- | :--- |
+| **Live Service** | [서비스 바로가기](https://mind-canvas-green.vercel.app) | Y.js 실시간 협업·Gemini AI 마인드맵 프로덕션 서비스 |
+| **Troubleshooting** | [트러블슈팅 기록 보기](https://github.com/mulddang2/mindcanvas/tree/main?files=1#%EB%8C%80%ED%91%9C-%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85) | 1만 노드 뷰포트 컬링(67fps), rAF 쓰로틀링, 실시간 협업 인프라 분리 기록 |
 
 ---
 
