@@ -117,7 +117,14 @@ const wss = new WebSocketServer({
 /** room(canvasId) → Set<WebSocket>. */
 const rooms = new Map();
 
+function onSocketError(err) {
+  console.error("[upgrade]", err);
+}
+
 server.on("upgrade", async (req, socket, head) => {
+  // upgrade 이벤트 시점에 Node가 소켓의 error 리스너를 떼어 간다 — 권한 조회를 기다리는 동안
+  // 클라이언트가 끊으면 처리되지 않은 error로 프로세스 전체가 죽는다.
+  socket.on("error", onSocketError);
   const requestUrl = new URL(req.url ?? "/", "http://localhost");
   const room = requestUrl.pathname.split("/").filter(Boolean).pop() ?? "";
   const accessToken = requestUrl.searchParams.get("access");
@@ -140,6 +147,7 @@ server.on("upgrade", async (req, socket, head) => {
     return;
   }
 
+  socket.removeListener("error", onSocketError);
   wss.handleUpgrade(req, socket, head, (ws) => {
     ws.room = room;
     ws.role = role;
