@@ -47,7 +47,8 @@ jobs:
       - run: pnpm build
 
   e2e:
-    runs-on: ubuntu-latest
+    # ubuntu-latest(26.04)는 Playwright 1.60이 지원하지 않아 브라우저 설치 단계에서 실패한다.
+    runs-on: ubuntu-24.04
     # dev 서버를 dummy supabase env로 띄우고 Playwright 시나리오를 실행한다.
     # 데모/랜딩 시나리오는 supabase 호출이 없거나 middleware의 anon 우회를 지나서 동작한다.
     env:
