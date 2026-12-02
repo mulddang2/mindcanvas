@@ -25,7 +25,11 @@ export const REMOVE_DURATION_MS = 400;
  * - spawnedAt: 0 → 1로 증가 (fade-in)
  * - 둘 다 없으면 1 (기본 표시)
  */
-export function nodeProgress(now: number, spawnedAt?: number, removingAt?: number): number {
+export function nodeProgress(
+  now: number,
+  spawnedAt?: number,
+  removingAt?: number,
+): number {
   if (removingAt !== undefined) {
     const elapsed = now - removingAt;
     if (elapsed <= 0) return 1;

@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect, type RefObject } from 'react';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { useNodeStore } from '@/stores/nodeStore';
-import { useRoleStore } from '@/stores/roleStore';
-import { canEdit } from '@/lib/supabase/permissions';
-import { screenToWorld } from '@/lib/canvas/transform';
+import { useEffect, type RefObject } from "react";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { useNodeStore } from "@/stores/nodeStore";
+import { useRoleStore } from "@/stores/roleStore";
+import { canEdit } from "@/lib/supabase/permissions";
+import { screenToWorld } from "@/lib/canvas/transform";
 import {
   hitTestCheckbox,
   hitTestEdge,
@@ -13,8 +13,8 @@ import {
   hitTestNode,
   nodesInBounds,
   resolveHover,
-} from '@/lib/canvas/hitTest';
-import type { Point, WorldBounds } from '@/types/canvas';
+} from "@/lib/canvas/hitTest";
+import type { Point, WorldBounds } from "@/types/canvas";
 
 // 이 픽셀 이내의 포인터 이동은 Pan 드래그가 아니라 클릭(선택)으로 본다.
 const CLICK_SLOP = 4;
@@ -37,7 +37,9 @@ function boundsFromPoints(a: Point, b: Point): WorldBounds {
  *   (다른 노드에 놓으면 연결, 빈 공간에 놓으면 자식 노드 생성 + 연결)
  * - Delete: 선택 노드·연결선 삭제 / Ctrl·Cmd+A: 전체 선택 / Esc: 선택 해제
  */
-export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): void {
+export function useNodeInteraction(
+  ref: RefObject<HTMLCanvasElement | null>,
+): void {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -98,7 +100,7 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
         edgeDragSourceId = hoverNode.id;
         store.setPendingEdge({ sourceId: hoverNode.id, cursor: world });
         el.setPointerCapture(e.pointerId);
-        el.style.cursor = 'crosshair';
+        el.style.cursor = "crosshair";
         return;
       }
 
@@ -159,7 +161,9 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       if (draggingId) {
         const dx = pendingWorld.x - dragStartWorld.x;
         const dy = pendingWorld.y - dragStartWorld.y;
-        store.moveNodes(dragSnapshot.map((s) => ({ id: s.id, x: s.x + dx, y: s.y + dy })));
+        store.moveNodes(
+          dragSnapshot.map((s) => ({ id: s.id, x: s.x + dx, y: s.y + dy })),
+        );
       } else if (rubberStartWorld) {
         const box = boundsFromPoints(rubberStartWorld, pendingWorld);
         store.setSelectionBox(box);
@@ -167,7 +171,10 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
         const inBox = nodesInBounds(store.nodes, box).map((n) => n.id);
         store.setSelection([...rubberBaseSelection, ...inBox]);
       } else if (edgeDragSourceId) {
-        store.setPendingEdge({ sourceId: edgeDragSourceId, cursor: pendingWorld });
+        store.setPendingEdge({
+          sourceId: edgeDragSourceId,
+          cursor: pendingWorld,
+        });
       }
     };
 
@@ -176,9 +183,10 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       if (draggingId || rubberStartWorld || edgeDragSourceId) {
         if (draggingId && !dragMoved) {
           // CLICK_SLOP 이내 미세 이동은 아직 클릭으로 본다. 넘어서면 드래그 시작.
-          if (Math.hypot(e.clientX - downX, e.clientY - downY) <= CLICK_SLOP) return;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) <= CLICK_SLOP)
+            return;
           dragMoved = true;
-          el.style.cursor = 'move';
+          el.style.cursor = "move";
         }
         pendingWorld = toWorld(e.clientX, e.clientY);
         if (!rafId) rafId = requestAnimationFrame(flushGesture);
@@ -188,12 +196,22 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       const store = useNodeStore.getState();
       const world = toWorld(e.clientX, e.clientY);
       const scale = useCanvasStore.getState().viewport.scale;
-      const hovered = resolveHover(store.nodes, store.hoveredNodeId, world, scale);
+      const hovered = resolveHover(
+        store.nodes,
+        store.hoveredNodeId,
+        world,
+        scale,
+      );
       if (hovered !== store.hoveredNodeId) store.setHoveredNode(hovered);
       // 버튼이 눌린 상태(Pan 중)면 커서는 usePanZoom이 관리하므로 건드리지 않는다.
       if (e.buttons !== 0) return;
-      const hoverNode = hovered ? store.nodes.find((node) => node.id === hovered) : null;
-      el.style.cursor = hoverNode && hitTestHandle(hoverNode, world, scale) ? 'crosshair' : 'grab';
+      const hoverNode = hovered
+        ? store.nodes.find((node) => node.id === hovered)
+        : null;
+      el.style.cursor =
+        hoverNode && hitTestHandle(hoverNode, world, scale)
+          ? "crosshair"
+          : "grab";
     };
 
     const finishGesture = (e: PointerEvent) => {
@@ -210,8 +228,9 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       rubberStartWorld = null;
       rubberBaseSelection = [];
       useNodeStore.getState().setSelectionBox(null);
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-      el.style.cursor = 'grab';
+      if (el.hasPointerCapture(e.pointerId))
+        el.releasePointerCapture(e.pointerId);
+      el.style.cursor = "grab";
     };
 
     const finishEdgeDrag = (e: PointerEvent, commit: boolean) => {
@@ -224,8 +243,9 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       edgeDragSourceId = null;
       const store = useNodeStore.getState();
       store.setPendingEdge(null);
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-      el.style.cursor = 'grab';
+      if (el.hasPointerCapture(e.pointerId))
+        el.releasePointerCapture(e.pointerId);
+      el.style.cursor = "grab";
       if (!source || !commit) return;
 
       const world = toWorld(e.clientX, e.clientY);
@@ -276,7 +296,8 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
     };
 
     const onPointerLeave = () => {
-      if (useNodeStore.getState().hoveredNodeId) useNodeStore.getState().setHoveredNode(null);
+      if (useNodeStore.getState().hoveredNodeId)
+        useNodeStore.getState().setHoveredNode(null);
     };
 
     const onDoubleClick = (e: MouseEvent) => {
@@ -287,7 +308,7 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       const hit = hitTestNode(store.nodes, world);
       // 노드 위 더블클릭 → 라벨 인라인 편집 진입. 이미지 노드는 라벨이 없으므로 무시한다.
       if (hit) {
-        if (hit.type === 'image') return;
+        if (hit.type === "image") return;
         store.beginEdit(hit.id);
         return;
       }
@@ -307,7 +328,7 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
         store.setContextMenu({
           x: e.clientX,
           y: e.clientY,
-          target: { type: 'node', id: node.id },
+          target: { type: "node", id: node.id },
           worldX: world.x,
           worldY: world.y,
         });
@@ -319,7 +340,7 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
         store.setContextMenu({
           x: e.clientX,
           y: e.clientY,
-          target: { type: 'edge', id: edge.id },
+          target: { type: "edge", id: edge.id },
           worldX: world.x,
           worldY: world.y,
         });
@@ -341,15 +362,15 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       if (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
-          target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA')
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA")
       ) {
         return;
       }
 
       const store = useNodeStore.getState();
 
-      if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (e.key === "Delete" || e.key === "Backspace") {
         if (store.selectedIds.size === 0 && !store.selectedEdgeId) return;
         // read-only는 Delete로 삭제 차단.
         if (!canEdit(useRoleStore.getState().role)) return;
@@ -359,7 +380,7 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       }
 
       // Ctrl/Cmd+A: 전체 선택
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "A")) {
         if (store.nodes.length === 0) return;
         e.preventDefault();
         store.selectAll();
@@ -367,30 +388,33 @@ export function useNodeInteraction(ref: RefObject<HTMLCanvasElement | null>): vo
       }
 
       // Escape: 선택 해제
-      if (e.key === 'Escape' && (store.selectedIds.size > 0 || store.selectedEdgeId)) {
+      if (
+        e.key === "Escape" &&
+        (store.selectedIds.size > 0 || store.selectedEdgeId)
+      ) {
         store.selectOnly(null);
       }
     };
 
-    el.addEventListener('pointerdown', onPointerDown);
-    el.addEventListener('pointermove', onPointerMove);
-    el.addEventListener('pointerup', onPointerUp);
-    el.addEventListener('pointercancel', onPointerCancel);
-    el.addEventListener('pointerleave', onPointerLeave);
-    el.addEventListener('dblclick', onDoubleClick);
-    el.addEventListener('contextmenu', onContextMenu);
-    window.addEventListener('keydown', onKeyDown);
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerCancel);
+    el.addEventListener("pointerleave", onPointerLeave);
+    el.addEventListener("dblclick", onDoubleClick);
+    el.addEventListener("contextmenu", onContextMenu);
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      el.removeEventListener('pointerdown', onPointerDown);
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerup', onPointerUp);
-      el.removeEventListener('pointercancel', onPointerCancel);
-      el.removeEventListener('pointerleave', onPointerLeave);
-      el.removeEventListener('dblclick', onDoubleClick);
-      el.removeEventListener('contextmenu', onContextMenu);
-      window.removeEventListener('keydown', onKeyDown);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerCancel);
+      el.removeEventListener("pointerleave", onPointerLeave);
+      el.removeEventListener("dblclick", onDoubleClick);
+      el.removeEventListener("contextmenu", onContextMenu);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [ref]);
 }

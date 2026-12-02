@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "concurrently -n next,yjs -c green,cyan \"pnpm dev:next\" \"pnpm dev:yjs\"",
     "dev:next": "next dev",
-    "dev:yjs": "node scripts/yjs-server.mjs",
+    "dev:yjs": "node --env-file-if-exists=.env.local scripts/yjs-server.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

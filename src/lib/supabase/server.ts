@@ -1,5 +1,5 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
 /** 서버 컴포넌트·route handler에서 쓰는 Supabase 인스턴스. Next.js cookies()로 세션을 읽고 쓴다. */
 export async function createClient() {

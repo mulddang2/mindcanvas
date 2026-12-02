@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 import {
   Plus,
   Trash2,
@@ -10,15 +10,18 @@ import {
   Workflow,
   Clock,
   type LucideIcon,
-} from 'lucide-react';
-import { useNodeStore } from '@/stores/nodeStore';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { screenToWorld } from '@/lib/canvas/transform';
-import { startForceLayout, type ForceLayoutHandle } from '@/lib/canvas/forceLayout';
-import { treeLayout } from '@/lib/canvas/treeLayout';
-import { hierarchicalLayout } from '@/lib/canvas/hierarchicalLayout';
-import { timelineLayout } from '@/lib/canvas/timelineLayout';
-import { useCanEdit } from '@/hooks/usePermissions';
+} from "lucide-react";
+import { useNodeStore } from "@/stores/nodeStore";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { screenToWorld } from "@/lib/canvas/transform";
+import {
+  startForceLayout,
+  type ForceLayoutHandle,
+} from "@/lib/canvas/forceLayout";
+import { treeLayout } from "@/lib/canvas/treeLayout";
+import { hierarchicalLayout } from "@/lib/canvas/hierarchicalLayout";
+import { timelineLayout } from "@/lib/canvas/timelineLayout";
+import { useCanEdit } from "@/hooks/usePermissions";
 
 /** 캔버스 우하단 floating 툴바. 자주 쓰는 액션을 마우스로 접근 가능하게 한다. */
 export function Toolbar() {
@@ -148,8 +151,8 @@ function Button({
       disabled={disabled}
       className={`flex h-8 w-8 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:text-neutral-300 ${
         danger
-          ? 'text-red-600 hover:bg-red-50'
-          : 'text-neutral-700 hover:bg-neutral-100'
+          ? "text-red-600 hover:bg-red-50"
+          : "text-neutral-700 hover:bg-neutral-100"
       }`}
     >
       <Icon size={16} />

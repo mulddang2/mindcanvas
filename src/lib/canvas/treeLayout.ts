@@ -1,4 +1,4 @@
-import type { CanvasEdge, CanvasNode } from '@/types/canvas';
+import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 
 // 같은 depth의 인접 노드 사이 가로 간격(world 단위). 노드 폭(160) 대비 보기 좋게.
 const HORIZONTAL_GAP = 220;

@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import * as Y from 'yjs';
+import { create } from "zustand";
+import * as Y from "yjs";
 import type {
   CanvasEdge,
   CanvasNode,
@@ -7,14 +7,14 @@ import type {
   NodeType,
   Point,
   WorldBounds,
-} from '@/types/canvas';
-import { REMOVE_DURATION_MS } from '@/lib/canvas/animation';
-import { broadcastEditing } from '@/lib/yjs/awareness';
+} from "@/types/canvas";
+import { REMOVE_DURATION_MS } from "@/lib/canvas/animation";
+import { broadcastEditing } from "@/lib/yjs/awareness";
 
 const DEFAULT_WIDTH = 160;
 const DEFAULT_HEIGHT = 64;
-const Y_NODES = 'nodes';
-const Y_EDGES = 'edges';
+const Y_NODES = "nodes";
+const Y_EDGES = "edges";
 
 /** 핸들 드래그 중인 임시 연결선. source 노드에서 cursor world 좌표까지 그린다. */
 export interface PendingEdge {
@@ -27,7 +27,7 @@ export interface ContextMenuState {
   x: number;
   y: number;
   /** null이면 빈 공간 우클릭. */
-  target: { type: 'node' | 'edge'; id: string } | null;
+  target: { type: "node" | "edge"; id: string } | null;
   worldX: number;
   worldY: number;
 }
@@ -56,7 +56,7 @@ interface NodeStore {
   /** 이미지 URL을 가진 이미지 노드를 추가한다. */
   addImageNode: (centerX: number, centerY: number, imageUrl: string) => string;
   removeNode: (id: string) => void;
-  updateNode: (id: string, patch: Partial<Omit<CanvasNode, 'id'>>) => void;
+  updateNode: (id: string, patch: Partial<Omit<CanvasNode, "id">>) => void;
   /** 여러 노드 위치를 한 번에 절대 좌표로 옮긴다 (다중 드래그용). */
   moveNodes: (positions: Array<{ id: string; x: number; y: number }>) => void;
   /** 선택을 id 하나로 교체한다. null이면 전체 해제. */
@@ -111,15 +111,16 @@ let nodesObserver: ((event: Y.YMapEvent<CanvasNode>) => void) | null = null;
 let edgesObserver: ((event: Y.YMapEvent<CanvasEdge>) => void) | null = null;
 
 function requireYNodes(): Y.Map<CanvasNode> {
-  if (!yNodes) throw new Error('nodeStore not bound to Y.Doc — useYjs를 먼저 호출하세요');
+  if (!yNodes)
+    throw new Error("nodeStore not bound to Y.Doc — useYjs를 먼저 호출하세요");
   return yNodes;
 }
 function requireYEdges(): Y.Map<CanvasEdge> {
-  if (!yEdges) throw new Error('nodeStore not bound to Y.Doc');
+  if (!yEdges) throw new Error("nodeStore not bound to Y.Doc");
   return yEdges;
 }
 function requireDoc(): Y.Doc {
-  if (!boundDoc) throw new Error('nodeStore not bound to Y.Doc');
+  if (!boundDoc) throw new Error("nodeStore not bound to Y.Doc");
   return boundDoc;
 }
 
@@ -172,7 +173,7 @@ export const useNodeStore = create<NodeStore>((set, get) => ({
       width: DEFAULT_WIDTH,
       height: DEFAULT_HEIGHT,
       label: `이미지 ${number}`,
-      type: 'image',
+      type: "image",
       imageUrl,
       spawnedAt: Date.now(),
     };
@@ -199,7 +200,8 @@ export const useNodeStore = create<NodeStore>((set, get) => ({
       requireDoc().transact(() => {
         requireYNodes().delete(id);
         requireYEdges().forEach((edge, edgeId) => {
-          if (edge.source === id || edge.target === id) requireYEdges().delete(edgeId);
+          if (edge.source === id || edge.target === id)
+            requireYEdges().delete(edgeId);
         });
       });
       if (requireYNodes().size === 0) set({ nextNodeNumber: 1 });
@@ -228,7 +230,8 @@ export const useNodeStore = create<NodeStore>((set, get) => ({
       else selectedIds.add(id);
       return { selectedIds, selectedEdgeId: null };
     }),
-  setSelection: (ids) => set({ selectedIds: new Set(ids), selectedEdgeId: null }),
+  setSelection: (ids) =>
+    set({ selectedIds: new Set(ids), selectedEdgeId: null }),
   selectAll: () =>
     set({
       selectedIds: new Set(snapshotNodes().map((n) => n.id)),
@@ -337,11 +340,11 @@ export const useNodeStore = create<NodeStore>((set, get) => ({
   },
   toggleNodeChecked: (id) => {
     const node = requireYNodes().get(id);
-    if (!node || node.type !== 'checkbox') return;
+    if (!node || node.type !== "checkbox") return;
     requireYNodes().set(id, { ...node, checked: !(node.checked ?? false) });
   },
   setNodeColor: (ids, color) => {
-    const next = color === 'default' ? undefined : color;
+    const next = color === "default" ? undefined : color;
     requireDoc().transact(() => {
       const map = requireYNodes();
       for (const id of ids) {
@@ -354,7 +357,11 @@ export const useNodeStore = create<NodeStore>((set, get) => ({
     set({
       selectedIds: new Set(
         snapshotNodes()
-          .filter((node) => node.removingAt === undefined && (node.color ?? 'default') === color)
+          .filter(
+            (node) =>
+              node.removingAt === undefined &&
+              (node.color ?? "default") === color,
+          )
           .map((node) => node.id),
       ),
       selectedEdgeId: null,
@@ -386,7 +393,8 @@ export const useNodeStore = create<NodeStore>((set, get) => ({
         const ye = requireYEdges();
         for (const id of removingIds) yn.delete(id);
         ye.forEach((edge, edgeId) => {
-          if (removingIds.has(edge.source) || removingIds.has(edge.target)) ye.delete(edgeId);
+          if (removingIds.has(edge.source) || removingIds.has(edge.target))
+            ye.delete(edgeId);
         });
       });
       if (requireYNodes().size === 0) set({ nextNodeNumber: 1 });

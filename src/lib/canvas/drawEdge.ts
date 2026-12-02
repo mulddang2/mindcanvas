@@ -1,13 +1,17 @@
-import type { CanvasNode, Point, Viewport } from '@/types/canvas';
-import { edgePath, pendingEdgePath, type EdgePath } from './edgeGeometry';
-import { worldToScreen } from './transform';
+import type { CanvasNode, Point, Viewport } from "@/types/canvas";
+import { edgePath, pendingEdgePath, type EdgePath } from "./edgeGeometry";
+import { worldToScreen } from "./transform";
 
-const COLOR = '#94a3b8';
-const COLOR_SELECTED = '#2563eb';
+const COLOR = "#94a3b8";
+const COLOR_SELECTED = "#2563eb";
 const WIDTH = 2;
 const WIDTH_SELECTED = 3;
 
-function strokePath(ctx: CanvasRenderingContext2D, path: EdgePath, viewport: Viewport): void {
+function strokePath(
+  ctx: CanvasRenderingContext2D,
+  path: EdgePath,
+  viewport: Viewport,
+): void {
   const s = worldToScreen(viewport, path.start.x, path.start.y);
   const c1 = worldToScreen(viewport, path.cp1.x, path.cp1.y);
   const c2 = worldToScreen(viewport, path.cp2.x, path.cp2.y);

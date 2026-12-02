@@ -1,26 +1,34 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { useNodeStore } from '@/stores/nodeStore';
-import { usePanZoom } from '@/hooks/usePanZoom';
-import { useNodeInteraction } from '@/hooks/useNodeInteraction';
-import { drawGrid } from '@/lib/canvas/grid';
-import { drawNode } from '@/lib/canvas/drawNode';
-import { drawSelectionBox } from '@/lib/canvas/drawSelectionBox';
-import { drawEdge, drawPendingEdge } from '@/lib/canvas/drawEdge';
-import { drawHandles } from '@/lib/canvas/nodeHandles';
-import { getVisibleBounds, isEdgeVisible, isNodeVisible } from '@/lib/canvas/viewport';
-import { REMOVE_DURATION_MS, SPAWN_DURATION_MS, spawnProgress } from '@/lib/canvas/animation';
-import { subscribeImageEvents } from '@/lib/canvas/imageCache';
-import { useFps } from '@/hooks/useFps';
-import { useYjsStore } from '@/stores/yjsStore';
-import { useAwarenessStore } from '@/stores/awarenessStore';
-import { broadcastCursor } from '@/lib/yjs/awareness';
-import { NODE_COLORS } from '@/lib/canvas/nodeColors';
-import { screenToWorld } from '@/lib/canvas/transform';
-import type { NodeLock } from '@/lib/canvas/drawNode';
-import { NodeLabelEditor } from './NodeLabelEditor';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { useNodeStore } from "@/stores/nodeStore";
+import { usePanZoom } from "@/hooks/usePanZoom";
+import { useNodeInteraction } from "@/hooks/useNodeInteraction";
+import { drawGrid } from "@/lib/canvas/grid";
+import { drawNode } from "@/lib/canvas/drawNode";
+import { drawSelectionBox } from "@/lib/canvas/drawSelectionBox";
+import { drawEdge, drawPendingEdge } from "@/lib/canvas/drawEdge";
+import { drawHandles } from "@/lib/canvas/nodeHandles";
+import {
+  getVisibleBounds,
+  isEdgeVisible,
+  isNodeVisible,
+} from "@/lib/canvas/viewport";
+import {
+  REMOVE_DURATION_MS,
+  SPAWN_DURATION_MS,
+  spawnProgress,
+} from "@/lib/canvas/animation";
+import { subscribeImageEvents } from "@/lib/canvas/imageCache";
+import { useFps } from "@/hooks/useFps";
+import { useYjsStore } from "@/stores/yjsStore";
+import { useAwarenessStore } from "@/stores/awarenessStore";
+import { broadcastCursor } from "@/lib/yjs/awareness";
+import { NODE_COLORS } from "@/lib/canvas/nodeColors";
+import { screenToWorld } from "@/lib/canvas/transform";
+import type { NodeLock } from "@/lib/canvas/drawNode";
+import { NodeLabelEditor } from "./NodeLabelEditor";
 
 export function InfiniteCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -57,14 +65,16 @@ export function InfiniteCanvas() {
       last = now;
       const rect = canvas.getBoundingClientRect();
       const vp = useCanvasStore.getState().viewport;
-      broadcastCursor(screenToWorld(vp, e.clientX - rect.left, e.clientY - rect.top));
+      broadcastCursor(
+        screenToWorld(vp, e.clientX - rect.left, e.clientY - rect.top),
+      );
     };
     const onLeave = () => broadcastCursor(null);
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerleave", onLeave);
     return () => {
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
@@ -72,7 +82,7 @@ export function InfiniteCanvas() {
   // devicePixelRatio를 반영해 물리 픽셀로 버퍼를 잡고, 그리기는 CSS 픽셀 좌표계로 한다.
   const render = useCallback(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return 0;
 
     const dpr = window.devicePixelRatio || 1;
@@ -123,7 +133,8 @@ export function InfiniteCanvas() {
     }
     if (state.pendingEdge) {
       const source = nodeById.get(state.pendingEdge.sourceId);
-      if (source) drawPendingEdge(ctx, source, state.pendingEdge.cursor, currentViewport);
+      if (source)
+        drawPendingEdge(ctx, source, state.pendingEdge.cursor, currentViewport);
     }
 
     let visible = 0;
@@ -142,10 +153,13 @@ export function InfiniteCanvas() {
     }
 
     // 핸들은 노드 위에 떠 있어야 잡을 수 있으므로 마지막에 그린다.
-    const hovered = state.hoveredNodeId ? nodeById.get(state.hoveredNodeId) : undefined;
+    const hovered = state.hoveredNodeId
+      ? nodeById.get(state.hoveredNodeId)
+      : undefined;
     if (hovered) drawHandles(ctx, hovered, currentViewport);
 
-    if (state.selectionBox) drawSelectionBox(ctx, state.selectionBox, currentViewport);
+    if (state.selectionBox)
+      drawSelectionBox(ctx, state.selectionBox, currentViewport);
 
     return visible;
   }, []);
@@ -200,8 +214,13 @@ export function InfiniteCanvas() {
     const hasActive = (): boolean => {
       const now = Date.now();
       return useNodeStore.getState().nodes.some((n) => {
-        if (n.removingAt !== undefined && now - n.removingAt < REMOVE_DURATION_MS) return true;
-        if (n.spawnedAt !== undefined && now - n.spawnedAt < SPAWN_DURATION_MS) return true;
+        if (
+          n.removingAt !== undefined &&
+          now - n.removingAt < REMOVE_DURATION_MS
+        )
+          return true;
+        if (n.spawnedAt !== undefined && now - n.spawnedAt < SPAWN_DURATION_MS)
+          return true;
         return false;
       });
     };
@@ -233,7 +252,8 @@ export function InfiniteCanvas() {
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-3 select-none rounded-md bg-black/75 px-3 py-2 text-xs text-white">
-        더블클릭 추가/편집 · 클릭/Shift+클릭 선택 · Shift+드래그 영역 · 핸들 드래그 연결 · Ctrl+A 전체 · Esc 해제 · Delete 삭제
+        더블클릭 추가/편집 · 클릭/Shift+클릭 선택 · Shift+드래그 영역 · 핸들
+        드래그 연결 · Ctrl+A 전체 · Esc 해제 · Delete 삭제
       </div>
 
       <NodeLabelEditor />

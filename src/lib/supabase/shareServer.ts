@@ -1,5 +1,5 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
 /**
  * /canvas/share/[token] 라우트 전용 supabase server client.
@@ -21,7 +21,7 @@ export async function createShareClient(token: string) {
         },
       },
       global: {
-        headers: { 'x-share-token': token },
+        headers: { "x-share-token": token },
       },
     },
   );

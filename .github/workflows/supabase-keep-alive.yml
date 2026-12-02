@@ -5,7 +5,7 @@ name: Supabase keep-alive
 on:
   schedule:
     # 정시(:00)는 GitHub 스케줄러 혼잡으로 지연·누락되기 쉬워 분을 어긋나게 둔다. 15:23 UTC ≈ 00:23 KST.
-    - cron: '23 15 * * *'
+    - cron: "23 15 * * *"
   workflow_dispatch:
   # 이 워크플로 자체를 수정하는 PR에서 동작을 즉시 검증한다.
   pull_request:

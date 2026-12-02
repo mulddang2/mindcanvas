@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import type { CanvasRole } from '@/lib/supabase/permissions';
+import { create } from "zustand";
+import type { CanvasRole } from "@/lib/supabase/permissions";
 
 interface RoleStore {
   /** 현재 캔버스에서 본인이 가진 권한. CanvasView가 mount 시 set. */

@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useNodeStore } from '@/stores/nodeStore';
-import { useCanvasStore } from '@/stores/canvasStore';
-import { radialLayout } from '@/lib/canvas/radialLayout';
-import { useCanEdit } from '@/hooks/usePermissions';
-import type { Mindmap } from '@/lib/ai/gemini';
+import { useState } from "react";
+import { useNodeStore } from "@/stores/nodeStore";
+import { useCanvasStore } from "@/stores/canvasStore";
+import { radialLayout } from "@/lib/canvas/radialLayout";
+import { useCanEdit } from "@/hooks/usePermissions";
+import type { Mindmap } from "@/lib/ai/gemini";
 
 /**
  * 캔버스 상단 중앙에 떠 있는 AI 마인드맵 생성 입력 바.
@@ -13,7 +13,7 @@ import type { Mindmap } from '@/lib/ai/gemini';
  * - 한글 IME 조합 중 Enter는 무시 (마지막 글자 끊김 방지).
  */
 export function AiPromptBar() {
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
@@ -27,22 +27,22 @@ export function AiPromptBar() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/ai-generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ai-generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: trimmed }),
       });
       const data = (await res.json()) as Mindmap | { error: string };
       if (!res.ok) {
-        throw new Error('error' in data ? data.error : 'AI 생성 실패');
+        throw new Error("error" in data ? data.error : "AI 생성 실패");
       }
       const { nodes, edges } = radialLayout(data as Mindmap);
       replaceGraph(nodes, edges);
       // 생성 결과는 (0,0) 중심이므로 뷰포트를 리셋해 한눈에 보이게 한다.
       resetViewport();
-      setPrompt('');
+      setPrompt("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'AI 생성 실패');
+      setError(err instanceof Error ? err.message : "AI 생성 실패");
     } finally {
       setLoading(false);
     }
@@ -61,7 +61,7 @@ export function AiPromptBar() {
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !composing) {
+            if (e.key === "Enter" && !composing) {
               e.preventDefault();
               submit();
             }
@@ -77,7 +77,7 @@ export function AiPromptBar() {
           disabled={loading || !prompt.trim()}
           className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:bg-neutral-400"
         >
-          {loading ? '생성 중…' : 'AI 생성'}
+          {loading ? "생성 중…" : "AI 생성"}
         </button>
       </div>
       {error && (

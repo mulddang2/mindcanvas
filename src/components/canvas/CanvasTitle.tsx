@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ChevronLeft, Share2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import type { SaveStatus } from '@/hooks/useAutosave';
-import { ShareModal } from './ShareModal';
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, Share2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import type { SaveStatus } from "@/hooks/useAutosave";
+import { ShareModal } from "./ShareModal";
 
 interface Props {
   canvasId: string;
@@ -16,7 +16,12 @@ interface Props {
 }
 
 /** 캔버스 상단의 타이틀(클릭 편집) + 저장 상태 표시. 좌상단 디버그 박스 오른쪽에 위치. */
-export function CanvasTitle({ canvasId, initialTitle, editable, status }: Props) {
+export function CanvasTitle({
+  canvasId,
+  initialTitle,
+  editable,
+  status,
+}: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialTitle);
@@ -39,7 +44,10 @@ export function CanvasTitle({ canvasId, initialTitle, editable, status }: Props)
     }
     setTitle(trimmed);
     const supabase = createClient();
-    const { error } = await supabase.from('canvases').update({ title: trimmed }).eq('id', canvasId);
+    const { error } = await supabase
+      .from("canvases")
+      .update({ title: trimmed })
+      .eq("id", canvasId);
     if (error) {
       // 실패 시 이전 값으로 되돌리고 알림.
       alert(`제목 저장 실패: ${error.message}`);
@@ -69,8 +77,8 @@ export function CanvasTitle({ canvasId, initialTitle, editable, status }: Props)
             composingRef.current = false;
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !composingRef.current) commit();
-            if (e.key === 'Escape') {
+            if (e.key === "Enter" && !composingRef.current) commit();
+            if (e.key === "Escape") {
               setDraft(title);
               setEditing(false);
             }
@@ -100,19 +108,27 @@ export function CanvasTitle({ canvasId, initialTitle, editable, status }: Props)
           <Share2 size={14} />
         </button>
       )}
-      {shareOpen && <ShareModal canvasId={canvasId} onClose={() => setShareOpen(false)} />}
+      {shareOpen && (
+        <ShareModal canvasId={canvasId} onClose={() => setShareOpen(false)} />
+      )}
     </div>
   );
 }
 
 function SaveBadge({ status }: { status: SaveStatus }) {
   const text =
-    status === 'saving' ? '저장 중…' : status === 'saved' ? '저장됨' : status === 'error' ? '저장 실패' : '';
+    status === "saving"
+      ? "저장 중…"
+      : status === "saved"
+        ? "저장됨"
+        : status === "error"
+          ? "저장 실패"
+          : "";
   if (!text) return null;
   return (
     <span
       className={`text-xs ${
-        status === 'error' ? 'text-red-600' : 'text-neutral-500'
+        status === "error" ? "text-red-600" : "text-neutral-500"
       }`}
     >
       {text}

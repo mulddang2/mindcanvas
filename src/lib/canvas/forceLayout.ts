@@ -5,8 +5,8 @@ import {
   forceSimulation,
   type SimulationLinkDatum,
   type SimulationNodeDatum,
-} from 'd3';
-import type { CanvasEdge, CanvasNode } from '@/types/canvas';
+} from "d3";
+import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 
 // 노드 크기(기본 160×64) 대비 보기 좋은 간격을 휴리스틱으로 정함.
 const LINK_DISTANCE = 180;
@@ -46,7 +46,9 @@ export function startForceLayout(
     y: n.y + n.height / 2,
   }));
   // tick 콜백에서 다시 좌상단으로 환산할 때 노드별 크기가 필요하다.
-  const sizeById = new Map(nodes.map((n) => [n.id, { w: n.width, h: n.height }]));
+  const sizeById = new Map(
+    nodes.map((n) => [n.id, { w: n.width, h: n.height }]),
+  );
   const ids = new Set(forceNodes.map((n) => n.id));
   // 그래프에 없는 노드를 가리키는 엣지는 simulation이 throw하므로 사전에 걸러낸다.
   const links: SimulationLinkDatum<ForceNode>[] = edges
@@ -69,14 +71,14 @@ export function startForceLayout(
   const simulation = forceSimulation<ForceNode>(forceNodes)
     .alphaDecay(ALPHA_DECAY)
     .force(
-      'link',
+      "link",
       forceLink<ForceNode, SimulationLinkDatum<ForceNode>>(links)
         .id((d) => d.id)
         .distance(LINK_DISTANCE),
     )
-    .force('charge', forceManyBody().strength(CHARGE_STRENGTH))
-    .force('center', forceCenter(0, 0))
-    .on('tick', emitPositions);
+    .force("charge", forceManyBody().strength(CHARGE_STRENGTH))
+    .force("center", forceCenter(0, 0))
+    .on("tick", emitPositions);
 
   return {
     stop: () => simulation.stop(),

@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useThemeStore, type ThemePreference } from '@/stores/themeStore';
-import { useRadioGroupKeyboard } from '@/hooks/useRadioGroupKeyboard';
+import { useThemeStore, type ThemePreference } from "@/stores/themeStore";
+import { useRadioGroupKeyboard } from "@/hooks/useRadioGroupKeyboard";
 
 const OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: 'light', label: '라이트' },
-  { value: 'dark', label: '다크' },
-  { value: 'system', label: '시스템' },
+  { value: "light", label: "라이트" },
+  { value: "dark", label: "다크" },
+  { value: "system", label: "시스템" },
 ];
 const VALUES = OPTIONS.map((o) => o.value);
 
@@ -14,7 +14,11 @@ const VALUES = OPTIONS.map((o) => o.value);
 export function ThemeToggle() {
   const preference = useThemeStore((s) => s.preference);
   const setPreference = useThemeStore((s) => s.setPreference);
-  const { onKeyDown, setItemRef } = useRadioGroupKeyboard(VALUES, preference, setPreference);
+  const { onKeyDown, setItemRef } = useRadioGroupKeyboard(
+    VALUES,
+    preference,
+    setPreference,
+  );
 
   return (
     <div
@@ -36,8 +40,8 @@ export function ThemeToggle() {
             onClick={() => setPreference(opt.value)}
             className={
               active
-                ? 'bg-brand text-brand-fg rounded px-3 py-1.5 min-h-7'
-                : 'text-fg-muted hover:text-fg rounded px-3 py-1.5 min-h-7'
+                ? "bg-brand text-brand-fg rounded px-3 py-1.5 min-h-7"
+                : "text-fg-muted hover:text-fg rounded px-3 py-1.5 min-h-7"
             }
           >
             {opt.label}

@@ -21,7 +21,7 @@
 - **공유·임베드** — view-only / edit 링크, iframe 임베드 SDK, 동적 OG 이미지
 
 협업·렌더링·배포 전 영역을 한 사람이 다루는 단일 프로젝트로, 1만 노드 성능 최적화와
-무료 티어 배포 토폴로지 설계에 비중을 두었다.
+무료 티어 배포 구조 설계에 비중을 두었다.
 
 ---
 
@@ -39,12 +39,12 @@
            ▼                                        ▼
 ┌────────────────────────────┐        ┌──────────────────────────┐
 │  Render (free web service) │        │  Supabase                │
-│  Y.js WebSocket 릴레이      │        │  Postgres + RLS · Auth    │
+│  Y.js WebSocket 서버        │        │  Postgres + RLS · Auth    │
 │  scripts/yjs-server.mjs    │        │  share token 기반 권한     │
 └────────────────────────────┘        └──────────────────────────┘
 ```
 
-- **Next 앱은 Vercel, Y.js WebSocket 릴레이만 Render**에 분리 배포한다. 릴레이는 ws만
+- **Next 앱은 Vercel, Y.js WebSocket 서버만 Render**에 분리 배포한다. 이 서버는 ws만
   쓰므로 빌드 스크립트를 건너뛰고(`--ignore-scripts`) 콜드스타트만 감수한다.
 - 캔버스 상태는 **Zustand 스토어를 Y.Map 위에 얹어** 로컬 반응성과 CRDT 동기화를 분리.
 - 공유 권한은 Supabase **RLS + share token**으로 처리해 익명 사용자도 토큰 범위 내에서만
@@ -57,18 +57,18 @@
 
 ## 기술 스택
 
-| 영역 | 사용 기술 |
-|---|---|
-| 프레임워크 | Next.js 16 (App Router) · React 19 · TypeScript |
-| 렌더링 | HTML5 Canvas 직접 렌더 · d3-force (force layout) |
-| 상태 | Zustand (Y.Map 백킹) |
-| 실시간 협업 | Y.js · y-websocket · y-protocols · y-indexeddb |
-| 백엔드 | Supabase (Postgres · Auth · RLS) |
-| AI | Google Gemini (`@google/generative-ai`) |
-| 스타일 | Tailwind CSS v4 · lucide-react |
-| 국제화 | next-intl (한·영·일) |
-| 검증 | Zod · ESLint · Playwright (E2E) · Lighthouse CI |
-| 배포 | Vercel (앱) · Render (Y.js 릴레이) · Docker Compose (로컬) |
+| 영역        | 사용 기술                                                |
+| ----------- | -------------------------------------------------------- |
+| 프레임워크  | Next.js 16 (App Router) · React 19 · TypeScript          |
+| 렌더링      | HTML5 Canvas 직접 렌더 · d3-force (force layout)         |
+| 상태        | Zustand (Y.Map 백킹)                                     |
+| 실시간 협업 | Y.js · y-websocket · y-protocols · y-indexeddb           |
+| 백엔드      | Supabase (Postgres · Auth · RLS)                         |
+| AI          | Google Gemini (`@google/generative-ai`)                  |
+| 스타일      | Tailwind CSS v4 · lucide-react                           |
+| 국제화      | next-intl (한·영·일)                                     |
+| 검증        | Zod · ESLint · Playwright (E2E) · Lighthouse CI          |
+| 배포        | Vercel (앱) · Render (Y.js 서버) · Docker Compose (로컬) |
 
 ---
 
@@ -107,8 +107,8 @@
 - **문제** — Y.js WebSocket은 상시 연결이 필요해 Vercel 서버리스에서는 띄울 수 없고, Render
   무료 플랜은 corepack이 pnpm 버전을 다르게 잡으면서 빌드 실패
 - **해결**
-  - 서비스 성격에 맞춰 **Next 앱은 Vercel, Y.js 릴레이만 Render**로 분리 배포
-  - `package.json`에 `packageManager`버전을 명시하여 환경 간 불일치를 막고, 릴레이
+  - 서비스 성격에 맞춰 **Next 앱은 Vercel, Y.js 서버만 Render**로 분리 배포
+  - `package.json`에 `packageManager`버전을 명시하여 환경 간 불일치를 막고, Y.js
     서버 빌드 시 불필요한 스크립트 실행을 건너뛰도록 최적화([#87](https://github.com/mulddang2/mindcanvas/pull/87))
   - 인프라의 비활성화 정책으로 인한 연결 끊김을 방지하기 위해, 정기적인 가용성 확인 신호(Keep-Alive)를 보내는 구조를 도입
     ([#90](https://github.com/mulddang2/mindcanvas/pull/90))
@@ -124,11 +124,11 @@
 cp .env.local.example .env.local
 ```
 
-| 키 | 용도 |
-|---|---|
-| `GEMINI_API_KEY` | AI 마인드맵 생성 |
-| `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 인증·저장 |
-| `NEXT_PUBLIC_YJS_WS_URL` | 협업 WebSocket (로컬 기본 `ws://localhost:1234`) |
+| 키                                                                  | 용도                                             |
+| ------------------------------------------------------------------- | ------------------------------------------------ |
+| `GEMINI_API_KEY`                                                    | AI 마인드맵 생성                                 |
+| `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 인증·저장                                        |
+| `NEXT_PUBLIC_YJS_WS_URL`                                            | 협업 WebSocket (로컬 기본 `ws://localhost:1234`) |
 
 ```bash
 pnpm install

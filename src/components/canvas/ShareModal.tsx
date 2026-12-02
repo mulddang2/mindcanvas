@@ -1,10 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { X, Link2, Copy, Check, Trash2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { generateShareToken, getShareInfo, revokeShareToken } from '@/lib/supabase/permissions';
-import type { ShareRole } from '@/lib/supabase/canvases';
+import { useEffect, useState } from "react";
+import { X, Link2, Copy, Check, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import {
+  generateShareToken,
+  getShareInfo,
+  revokeShareToken,
+} from "@/lib/supabase/permissions";
+import type { ShareRole } from "@/lib/supabase/canvases";
 
 interface Props {
   canvasId: string;
@@ -17,7 +21,7 @@ interface Props {
  */
 export function ShareModal({ canvasId, onClose }: Props) {
   const [token, setToken] = useState<string | null>(null);
-  const [role, setRole] = useState<ShareRole>('view');
+  const [role, setRole] = useState<ShareRole>("view");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -27,7 +31,7 @@ export function ShareModal({ canvasId, onClose }: Props) {
   useEffect(() => {
     const client = createClient();
     getShareInfo(client, canvasId).then((res) => {
-      if ('error' in res) {
+      if ("error" in res) {
         setError(res.error);
       } else {
         setToken(res.token);
@@ -42,7 +46,7 @@ export function ShareModal({ canvasId, onClose }: Props) {
     setError(null);
     const client = createClient();
     const res = await generateShareToken(client, canvasId, role);
-    if ('error' in res) setError(res.error);
+    if ("error" in res) setError(res.error);
     else setToken(res.token);
     setBusy(false);
   };
@@ -52,7 +56,7 @@ export function ShareModal({ canvasId, onClose }: Props) {
     setError(null);
     const client = createClient();
     const res = await revokeShareToken(client, canvasId);
-    if ('error' in res) setError(res.error);
+    if ("error" in res) setError(res.error);
     else setToken(null);
     setBusy(false);
   };
@@ -61,8 +65,8 @@ export function ShareModal({ canvasId, onClose }: Props) {
   // 그 URL들은 Vercel 인증벽이 켜져 있어 협업자가 막힌다.
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL ??
-    (typeof window !== 'undefined' ? window.location.origin : '');
-  const shareUrl = token ? `${baseUrl}/canvas/share/${token}` : '';
+    (typeof window !== "undefined" ? window.location.origin : "");
+  const shareUrl = token ? `${baseUrl}/canvas/share/${token}` : "";
 
   const onCopy = async () => {
     if (!shareUrl) return;
@@ -75,7 +79,9 @@ export function ShareModal({ canvasId, onClose }: Props) {
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-neutral-900">캔버스 공유</h2>
+          <h2 className="text-lg font-semibold text-neutral-900">
+            캔버스 공유
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -91,8 +97,11 @@ export function ShareModal({ canvasId, onClose }: Props) {
         ) : token ? (
           <>
             <p className="mb-3 text-sm text-neutral-700">
-              아래 링크를 가진 사람은 이 캔버스를{' '}
-              <span className="font-medium">{role === 'edit' ? '편집' : '읽기'}</span>할 수 있습니다.
+              아래 링크를 가진 사람은 이 캔버스를{" "}
+              <span className="font-medium">
+                {role === "edit" ? "편집" : "읽기"}
+              </span>
+              할 수 있습니다.
             </p>
             <div className="mb-3 flex items-center gap-2 rounded-md bg-neutral-100 px-3 py-2">
               <Link2 size={14} className="shrink-0 text-neutral-500" />
@@ -108,7 +117,11 @@ export function ShareModal({ canvasId, onClose }: Props) {
                 title="링크 복사"
                 className="rounded p-1 text-neutral-600 hover:bg-neutral-200"
               >
-                {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+                {copied ? (
+                  <Check size={14} className="text-green-600" />
+                ) : (
+                  <Copy size={14} />
+                )}
               </button>
             </div>
             <button
@@ -127,18 +140,18 @@ export function ShareModal({ canvasId, onClose }: Props) {
               공유 링크가 없습니다. 권한을 선택하고 링크를 만드세요.
             </p>
             <div className="mb-4 flex gap-2">
-              {(['view', 'edit'] as const).map((r) => (
+              {(["view", "edit"] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRole(r)}
                   className={`flex-1 rounded-md border px-3 py-2 text-sm transition-colors ${
                     role === r
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'
+                      ? "border-blue-500 bg-blue-50 text-blue-700"
+                      : "border-neutral-200 text-neutral-700 hover:bg-neutral-50"
                   }`}
                 >
-                  {r === 'view' ? '읽기' : '편집'}
+                  {r === "view" ? "읽기" : "편집"}
                 </button>
               ))}
             </div>
@@ -148,7 +161,7 @@ export function ShareModal({ canvasId, onClose }: Props) {
               disabled={busy}
               className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:bg-neutral-400"
             >
-              {busy ? '생성 중…' : '링크 생성'}
+              {busy ? "생성 중…" : "링크 생성"}
             </button>
           </>
         )}

@@ -1,7 +1,12 @@
-import type { CanvasEdge, CanvasNode, Point, WorldBounds } from '@/types/canvas';
-import { cubicAt, edgePath } from './edgeGeometry';
-import { HANDLE_HIT_RADIUS, nodeHandlePoints } from './nodeHandles';
-import { CHECKBOX_PADDING, CHECKBOX_SIZE } from './drawNode';
+import type {
+  CanvasEdge,
+  CanvasNode,
+  Point,
+  WorldBounds,
+} from "@/types/canvas";
+import { cubicAt, edgePath } from "./edgeGeometry";
+import { HANDLE_HIT_RADIUS, nodeHandlePoints } from "./nodeHandles";
+import { CHECKBOX_PADDING, CHECKBOX_SIZE } from "./drawNode";
 
 /** 연결선 클릭 판정 폭(화면 px). scale로 나눠 world 허용 오차로 쓴다. */
 const EDGE_HIT_TOLERANCE = 6;
@@ -12,7 +17,10 @@ const EDGE_SAMPLES = 16;
  * world 좌표 point를 포함하는 노드를 찾는다. 나중에 그려진(배열 뒤쪽) 노드가
  * 화면상 위에 있으므로 뒤에서부터 검사한다.
  */
-export function hitTestNode(nodes: CanvasNode[], point: Point): CanvasNode | null {
+export function hitTestNode(
+  nodes: CanvasNode[],
+  point: Point,
+): CanvasNode | null {
   for (let i = nodes.length - 1; i >= 0; i -= 1) {
     const node = nodes[i];
     // fade-out 중인 노드는 곧 사라질 예정 → 클릭·드래그 대상에서 제외.
@@ -30,7 +38,10 @@ export function hitTestNode(nodes: CanvasNode[], point: Point): CanvasNode | nul
 }
 
 /** world 영역과 사각형이 한 점이라도 겹치는 모든 노드 (영역 선택용). fade-out 중 노드는 제외. */
-export function nodesInBounds(nodes: CanvasNode[], bounds: WorldBounds): CanvasNode[] {
+export function nodesInBounds(
+  nodes: CanvasNode[],
+  bounds: WorldBounds,
+): CanvasNode[] {
   return nodes.filter(
     (node) =>
       node.removingAt === undefined &&
@@ -43,7 +54,7 @@ export function nodesInBounds(nodes: CanvasNode[], bounds: WorldBounds): CanvasN
 
 /** point가 체크박스 노드의 좌측 체크박스 박스 안에 있는지. checkbox 타입이 아니면 항상 false. */
 export function hitTestCheckbox(node: CanvasNode, point: Point): boolean {
-  if (node.type !== 'checkbox') return false;
+  if (node.type !== "checkbox") return false;
   const bx = node.x + CHECKBOX_PADDING;
   const by = node.y + (node.height - CHECKBOX_SIZE) / 2;
   return (
@@ -55,7 +66,11 @@ export function hitTestCheckbox(node: CanvasNode, point: Point): boolean {
 }
 
 /** point가 노드의 연결 핸들 중 하나 위에 있는지. scale로 화면 반지름을 world로 환산한다. */
-export function hitTestHandle(node: CanvasNode, point: Point, scale: number): boolean {
+export function hitTestHandle(
+  node: CanvasNode,
+  point: Point,
+  scale: number,
+): boolean {
   const radius = HANDLE_HIT_RADIUS / scale;
   return nodeHandlePoints(node).some(
     (handle) => Math.hypot(point.x - handle.x, point.y - handle.y) <= radius,
@@ -68,7 +83,9 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
   const dy = b.y - a.y;
   const lenSq = dx * dx + dy * dy;
   const t =
-    lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq));
+    lenSq === 0
+      ? 0
+      : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq));
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 

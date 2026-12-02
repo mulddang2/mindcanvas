@@ -1,8 +1,8 @@
-import { createServerClient } from '@supabase/ssr';
-import { NextResponse, type NextRequest } from 'next/server';
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 
 /** 보호 경로 prefix. 미로그인 시 /login으로 리다이렉트한다. 로그인·콜백 경로는 제외. */
-const PROTECTED_PREFIXES = ['/canvas', '/dashboard'];
+const PROTECTED_PREFIXES = ["/canvas", "/dashboard"];
 
 /** 매 요청마다 세션 쿠키를 갱신하고, 보호 경로는 미로그인 시 /login으로 보낸다. */
 export async function updateSession(request: NextRequest) {
@@ -17,7 +17,9 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          );
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options),
@@ -34,9 +36,9 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   // /canvas/demo·/canvas/share/[token]·/embed/[token] 라우트는 anon 접근 허용. 보호 경로에서 제외.
-  const isSharedCanvas = pathname.startsWith('/canvas/share/');
-  const isEmbed = pathname.startsWith('/embed/');
-  const isDemo = pathname === '/canvas/demo';
+  const isSharedCanvas = pathname.startsWith("/canvas/share/");
+  const isEmbed = pathname.startsWith("/embed/");
+  const isDemo = pathname === "/canvas/demo";
   const isProtected =
     !isSharedCanvas &&
     !isEmbed &&
@@ -45,16 +47,16 @@ export async function updateSession(request: NextRequest) {
 
   if (isProtected && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.searchParams.set('next', pathname);
+    url.pathname = "/login";
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
   // 이미 로그인한 사용자가 /login·랜딩에 접근하면 대시보드로 보낸다 — 데모 CTA로 새는 걸 막는다.
-  if ((pathname === '/login' || pathname === '/') && user) {
+  if ((pathname === "/login" || pathname === "/") && user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
-    url.search = '';
+    url.pathname = "/dashboard";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

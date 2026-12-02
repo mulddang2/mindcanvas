@@ -1,4 +1,4 @@
-import type { Point, Viewport } from '@/types/canvas';
+import type { Point, Viewport } from "@/types/canvas";
 
 export const MIN_SCALE = 0.1;
 export const MAX_SCALE = 4;
@@ -7,14 +7,22 @@ export function clampScale(scale: number): number {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 }
 
-export function screenToWorld(viewport: Viewport, sx: number, sy: number): Point {
+export function screenToWorld(
+  viewport: Viewport,
+  sx: number,
+  sy: number,
+): Point {
   return {
     x: viewport.x + sx / viewport.scale,
     y: viewport.y + sy / viewport.scale,
   };
 }
 
-export function worldToScreen(viewport: Viewport, wx: number, wy: number): Point {
+export function worldToScreen(
+  viewport: Viewport,
+  wx: number,
+  wy: number,
+): Point {
   return {
     x: (wx - viewport.x) * viewport.scale,
     y: (wy - viewport.y) * viewport.scale,
